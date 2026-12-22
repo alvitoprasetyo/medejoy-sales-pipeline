@@ -1,0 +1,723 @@
+source,row,reason,value
+D01,1,judul,0.0
+D02,1,judul,0.0
+D03,1,judul,0.0
+D03,2,judul,0.0
+D03,3,judul,0.0
+D03,4,judul,0.0
+D03,5,judul,0.0
+D03,6,judul,0.0
+D03,7,judul,0.0
+D03,8,judul,0.0
+D03,369,total,70363179.2282147
+D04,1,judul,0.0
+D04,2,judul,0.0
+D04,3,judul,0.0
+D05,1,judul,0.0
+D05,281,qty dan nilai nol,0.0
+D05,411,qty dan nilai nol,0.0
+D05,515,qty dan nilai nol,0.0
+D05,585,qty dan nilai nol,0.0
+D05,643,qty dan nilai nol,0.0
+D05,689,qty dan nilai nol,0.0
+D05,753,qty dan nilai nol,0.0
+D05,832,qty dan nilai nol,0.0
+D05,916,qty dan nilai nol,0.0
+D05,943,qty dan nilai nol,0.0
+D05,967,qty dan nilai nol,0.0
+D05,980,qty dan nilai nol,0.0
+D05,1014,qty dan nilai nol,0.0
+D05,1091,qty dan nilai nol,0.0
+D05,1230,qty dan nilai nol,0.0
+D05,1232,qty dan nilai nol,0.0
+D05,1423,qty dan nilai nol,0.0
+D05,1439,qty dan nilai nol,0.0
+D05,1450,qty dan nilai nol,0.0
+D05,1456,qty dan nilai nol,0.0
+D05,1457,qty dan nilai nol,0.0
+D05,1465,qty dan nilai nol,0.0
+D05,1472,qty dan nilai nol,0.0
+D05,1473,qty dan nilai nol,0.0
+D05,1488,qty dan nilai nol,0.0
+D05,1495,qty dan nilai nol,0.0
+D05,1541,qty dan nilai nol,0.0
+D05,1552,qty dan nilai nol,0.0
+D05,1585,qty dan nilai nol,0.0
+D05,1586,qty dan nilai nol,0.0
+D05,1621,qty dan nilai nol,0.0
+D05,1622,qty dan nilai nol,0.0
+D05,1655,qty dan nilai nol,0.0
+D05,1656,qty dan nilai nol,0.0
+D05,1657,qty dan nilai nol,0.0
+D05,1658,qty dan nilai nol,0.0
+D05,1671,qty dan nilai nol,0.0
+D05,1985,qty dan nilai nol,0.0
+D05,2061,qty dan nilai nol,0.0
+D05,2223,qty dan nilai nol,0.0
+D06,1,judul,0.0
+D06,2,judul,0.0
+D06,3,judul,0.0
+D06,4,judul,0.0
+D06,5,judul,0.0
+D06,6,judul,0.0
+D06,7,judul,0.0
+D06,8,judul,0.0
+D06,9,judul,0.0
+D06,10,judul,0.0
+D06,11,judul,0.0
+D06,12,judul,0.0
+D06,113,total,80598695.46598
+D07,1,judul,0.0
+D07,2,judul,0.0
+D07,3,judul,0.0
+D07,4,judul,0.0
+D08,1,judul,0.0
+D08,2,judul,0.0
+D08,3,judul,0.0
+D09,1,judul,0.0
+D09,2,judul,0.0
+D09,3,judul,0.0
+D09,4,judul,0.0
+D09,5,judul,0.0
+D09,6,judul,0.0
+D09,7,judul,0.0
+D09,8,judul,0.0
+D09,9,judul,0.0
+D10,1,judul,0.0
+D10,2,judul,0.0
+D10,3,judul,0.0
+D10,4,kosong,0.0
+D11,1,judul,0.0
+D11,2,judul,0.0
+D11,3,judul,0.0
+D12,1,judul,0.0
+D12,2,judul,0.0
+D12,3,judul,0.0
+D12,4,judul,0.0
+D12,5,judul,0.0
+D12,1314,total,124028186.31
+D13,1,judul,0.0
+D14,1,judul,0.0
+D14,2,judul,0.0
+D14,3,judul,0.0
+D14,4,judul,0.0
+D14,5,judul,0.0
+D15,1,judul,0.0
+D16,1,judul,0.0
+D16,3,qty dan nilai nol,0.0
+D16,11,qty dan nilai nol,0.0
+D16,15,qty dan nilai nol,0.0
+D16,21,qty dan nilai nol,0.0
+D16,23,qty dan nilai nol,0.0
+D16,25,qty dan nilai nol,0.0
+D16,26,qty dan nilai nol,0.0
+D16,27,qty dan nilai nol,0.0
+D16,28,qty dan nilai nol,0.0
+D16,29,qty dan nilai nol,0.0
+D16,30,qty dan nilai nol,0.0
+D16,31,qty dan nilai nol,0.0
+D16,32,qty dan nilai nol,0.0
+D16,33,qty dan nilai nol,0.0
+D16,34,qty dan nilai nol,0.0
+D16,35,qty dan nilai nol,0.0
+D16,36,qty dan nilai nol,0.0
+D16,37,qty dan nilai nol,0.0
+D16,38,qty dan nilai nol,0.0
+D16,54,qty dan nilai nol,0.0
+D16,81,qty dan nilai nol,0.0
+D16,82,qty dan nilai nol,0.0
+D16,83,qty dan nilai nol,0.0
+D16,84,qty dan nilai nol,0.0
+D16,86,qty dan nilai nol,0.0
+D16,87,qty dan nilai nol,0.0
+D16,89,qty dan nilai nol,0.0
+D16,104,qty dan nilai nol,0.0
+D16,105,qty dan nilai nol,0.0
+D16,117,qty dan nilai nol,0.0
+D16,118,qty dan nilai nol,0.0
+D16,230,qty dan nilai nol,0.0
+D16,231,qty dan nilai nol,0.0
+D16,246,qty dan nilai nol,0.0
+D16,247,qty dan nilai nol,0.0
+D16,254,qty dan nilai nol,0.0
+D16,255,qty dan nilai nol,0.0
+D16,260,qty dan nilai nol,0.0
+D16,261,qty dan nilai nol,0.0
+D16,293,qty dan nilai nol,0.0
+D16,330,qty dan nilai nol,0.0
+D16,340,qty dan nilai nol,0.0
+D16,342,qty dan nilai nol,0.0
+D16,346,qty dan nilai nol,0.0
+D16,349,qty dan nilai nol,0.0
+D16,350,qty dan nilai nol,0.0
+D16,365,qty dan nilai nol,0.0
+D16,372,qty dan nilai nol,0.0
+D16,380,qty dan nilai nol,0.0
+D16,382,qty dan nilai nol,0.0
+D16,387,qty dan nilai nol,0.0
+D16,393,qty dan nilai nol,0.0
+D16,395,qty dan nilai nol,0.0
+D16,409,qty dan nilai nol,0.0
+D16,418,qty dan nilai nol,0.0
+D16,427,qty dan nilai nol,0.0
+D16,433,total,27943417.43000001
+D17,1,judul,0.0
+D17,2,judul,0.0
+D17,3,judul,0.0
+D17,4,judul,0.0
+D18,1,judul,0.0
+D18,56,qty dan nilai nol,0.0
+D18,58,qty dan nilai nol,0.0
+D18,198,qty dan nilai nol,0.0
+D18,241,qty dan nilai nol,0.0
+D18,306,qty dan nilai nol,0.0
+D18,555,qty dan nilai nol,0.0
+D18,607,qty dan nilai nol,0.0
+D18,639,qty dan nilai nol,0.0
+D18,711,qty dan nilai nol,0.0
+D18,723,qty dan nilai nol,0.0
+D18,789,qty dan nilai nol,0.0
+D18,827,qty dan nilai nol,0.0
+D18,841,qty dan nilai nol,0.0
+D18,853,qty dan nilai nol,0.0
+D18,910,qty dan nilai nol,0.0
+D18,955,qty dan nilai nol,0.0
+D18,985,qty dan nilai nol,0.0
+D18,995,qty dan nilai nol,0.0
+D18,996,qty dan nilai nol,0.0
+D18,997,qty dan nilai nol,0.0
+D18,1007,qty dan nilai nol,0.0
+D18,1020,qty dan nilai nol,0.0
+D18,1046,qty dan nilai nol,0.0
+D18,1063,qty dan nilai nol,0.0
+D18,1077,qty dan nilai nol,0.0
+D18,1085,qty dan nilai nol,0.0
+D18,1090,qty dan nilai nol,0.0
+D18,1318,qty dan nilai nol,0.0
+D18,1331,qty dan nilai nol,0.0
+D18,1362,qty dan nilai nol,0.0
+D18,1486,qty dan nilai nol,0.0
+D18,1566,qty dan nilai nol,0.0
+D18,1572,qty dan nilai nol,0.0
+D18,1615,qty dan nilai nol,0.0
+D18,1647,qty dan nilai nol,0.0
+D18,1704,qty dan nilai nol,0.0
+D18,1775,qty dan nilai nol,0.0
+D18,1834,qty dan nilai nol,0.0
+D18,1847,qty dan nilai nol,0.0
+D18,1874,qty dan nilai nol,0.0
+D18,1882,qty dan nilai nol,0.0
+D18,1921,qty dan nilai nol,0.0
+D18,1922,qty dan nilai nol,0.0
+D18,1975,qty dan nilai nol,0.0
+D18,1976,qty dan nilai nol,0.0
+D18,1994,qty dan nilai nol,0.0
+D18,1995,qty dan nilai nol,0.0
+D18,2045,qty dan nilai nol,0.0
+D18,2082,qty dan nilai nol,0.0
+D18,2139,qty dan nilai nol,0.0
+D18,2181,qty dan nilai nol,0.0
+D18,2182,qty dan nilai nol,0.0
+D18,2219,qty dan nilai nol,0.0
+D18,2235,qty dan nilai nol,0.0
+D18,2326,qty dan nilai nol,0.0
+D18,2338,qty dan nilai nol,0.0
+D18,2395,qty dan nilai nol,0.0
+D18,2423,qty dan nilai nol,0.0
+D18,2589,qty dan nilai nol,0.0
+D18,2619,qty dan nilai nol,0.0
+D18,2623,qty dan nilai nol,0.0
+D18,2737,qty dan nilai nol,0.0
+D18,2738,qty dan nilai nol,0.0
+D18,2951,qty dan nilai nol,0.0
+D18,2968,qty dan nilai nol,0.0
+D18,2983,qty dan nilai nol,0.0
+D18,2993,qty dan nilai nol,0.0
+D18,2994,qty dan nilai nol,0.0
+D19,1,judul,0.0
+D20,1,judul,0.0
+D20,417,total,723111773.8641292
+D21,1,judul,0.0
+D22,1,judul,0.0
+D22,2,judul,0.0
+D22,3,judul,0.0
+D22,4,judul,0.0
+D22,5,judul,0.0
+D22,6,judul,0.0
+D22,7,judul,0.0
+D22,8,judul,0.0
+D22,9,judul,0.0
+D23,1,judul,0.0
+D23,2,judul,0.0
+D23,3,judul,0.0
+D23,4,kosong,0.0
+D24,1,judul,0.0
+D24,2,judul,0.0
+D24,3,judul,0.0
+D24,4,judul,0.0
+D24,5,judul,0.0
+D24,6,judul,0.0
+D24,7,judul,0.0
+D24,8,judul,0.0
+D24,9,judul,0.0
+D25,1,judul,0.0
+D25,2,judul,0.0
+D25,3,judul,0.0
+D27,1,judul,0.0
+D27,2,judul,0.0
+D27,3,judul,0.0
+D27,4,judul,0.0
+D27,5,judul,0.0
+D27,6,judul,0.0
+D27,7,judul,0.0
+D27,8,judul,0.0
+D27,9,judul,0.0
+D28,1,judul,0.0
+D28,2,judul,0.0
+D28,3,judul,0.0
+D28,4,judul,0.0
+D28,5,judul,0.0
+D28,545,total,891767610.07
+D29,1,judul,0.0
+D29,2,judul,0.0
+D29,3,judul,0.0
+D29,4,judul,0.0
+D29,5,judul,0.0
+D29,1664,total,302952017.9200001
+D30,1,judul,0.0
+D30,2,judul,0.0
+D30,3,judul,0.0
+D30,4,judul,0.0
+D30,5,judul,0.0
+D30,6,judul,0.0
+D30,7,judul,0.0
+D30,8,section,0.0
+D30,26,total,3772053.45
+D30,27,section,0.0
+D30,36,total,875153.59
+D30,37,section,0.0
+D30,41,kosong,0.0
+D30,42,kosong,0.0
+D30,43,kosong,0.0
+D30,44,kosong,0.0
+D30,45,kosong,0.0
+D30,46,judul,0.0
+D30,47,judul,0.0
+D30,48,judul,0.0
+D30,49,judul,0.0
+D30,50,judul,0.0
+D30,51,judul,0.0
+D30,52,judul,0.0
+D30,65,total,3473482.33
+D30,66,section,0.0
+D30,88,kosong,0.0
+D30,89,kosong,0.0
+D30,90,kosong,0.0
+D30,91,kosong,0.0
+D30,92,kosong,0.0
+D30,93,judul,0.0
+D30,94,judul,0.0
+D30,95,judul,0.0
+D30,96,judul,0.0
+D30,97,judul,0.0
+D30,98,judul,0.0
+D30,99,judul,0.0
+D30,111,total,5888675.86
+D30,112,section,0.0
+D30,135,kosong,0.0
+D30,136,kosong,0.0
+D30,137,kosong,0.0
+D30,138,kosong,0.0
+D30,139,kosong,0.0
+D30,140,judul,0.0
+D30,141,judul,0.0
+D30,142,judul,0.0
+D30,143,judul,0.0
+D30,144,judul,0.0
+D30,145,judul,0.0
+D30,146,judul,0.0
+D30,178,kosong,0.0
+D30,179,kosong,0.0
+D30,180,kosong,0.0
+D30,181,kosong,0.0
+D30,182,kosong,0.0
+D30,183,judul,0.0
+D30,184,judul,0.0
+D30,185,judul,0.0
+D30,186,judul,0.0
+D30,187,judul,0.0
+D30,188,judul,0.0
+D30,189,judul,0.0
+D30,224,kosong,0.0
+D30,225,kosong,0.0
+D30,226,kosong,0.0
+D30,227,kosong,0.0
+D30,228,kosong,0.0
+D30,229,judul,0.0
+D30,230,judul,0.0
+D30,231,judul,0.0
+D30,232,judul,0.0
+D30,233,judul,0.0
+D30,234,judul,0.0
+D30,235,judul,0.0
+D30,270,kosong,0.0
+D30,271,kosong,0.0
+D30,272,kosong,0.0
+D30,273,kosong,0.0
+D30,274,kosong,0.0
+D30,275,judul,0.0
+D30,276,judul,0.0
+D30,277,judul,0.0
+D30,278,judul,0.0
+D30,279,judul,0.0
+D30,280,judul,0.0
+D30,281,judul,0.0
+D30,312,kosong,0.0
+D30,313,kosong,0.0
+D30,314,kosong,0.0
+D30,315,kosong,0.0
+D30,316,kosong,0.0
+D30,317,judul,0.0
+D30,318,judul,0.0
+D30,319,judul,0.0
+D30,320,judul,0.0
+D30,321,judul,0.0
+D30,322,judul,0.0
+D30,323,judul,0.0
+D30,356,kosong,0.0
+D30,357,kosong,0.0
+D30,358,kosong,0.0
+D30,359,kosong,0.0
+D30,360,kosong,0.0
+D30,361,judul,0.0
+D30,362,judul,0.0
+D30,363,judul,0.0
+D30,364,judul,0.0
+D30,365,judul,0.0
+D30,366,judul,0.0
+D30,367,judul,0.0
+D30,402,kosong,0.0
+D30,403,kosong,0.0
+D30,404,kosong,0.0
+D30,405,kosong,0.0
+D30,406,kosong,0.0
+D30,407,judul,0.0
+D30,408,judul,0.0
+D30,409,judul,0.0
+D30,410,judul,0.0
+D30,411,judul,0.0
+D30,412,judul,0.0
+D30,413,judul,0.0
+D30,447,kosong,0.0
+D30,448,kosong,0.0
+D30,449,kosong,0.0
+D30,450,kosong,0.0
+D30,451,kosong,0.0
+D30,452,judul,0.0
+D30,453,judul,0.0
+D30,454,judul,0.0
+D30,455,judul,0.0
+D30,456,judul,0.0
+D30,457,judul,0.0
+D30,458,judul,0.0
+D30,491,kosong,0.0
+D30,492,kosong,0.0
+D30,493,kosong,0.0
+D30,494,kosong,0.0
+D30,495,kosong,0.0
+D30,496,judul,0.0
+D30,497,judul,0.0
+D30,498,judul,0.0
+D30,499,judul,0.0
+D30,500,judul,0.0
+D30,501,judul,0.0
+D30,502,judul,0.0
+D30,534,total,161486845.51
+D30,535,section,0.0
+D30,539,kosong,0.0
+D30,540,kosong,0.0
+D30,541,kosong,0.0
+D30,542,kosong,0.0
+D30,543,kosong,0.0
+D30,544,judul,0.0
+D30,545,judul,0.0
+D30,546,judul,0.0
+D30,547,judul,0.0
+D30,548,judul,0.0
+D30,549,judul,0.0
+D30,550,judul,0.0
+D30,572,total,1417307.97
+D30,573,section,0.0
+D30,586,kosong,0.0
+D30,587,kosong,0.0
+D30,588,kosong,0.0
+D30,589,kosong,0.0
+D30,590,kosong,0.0
+D30,591,judul,0.0
+D30,592,judul,0.0
+D30,593,judul,0.0
+D30,594,judul,0.0
+D30,595,judul,0.0
+D30,596,judul,0.0
+D30,597,judul,0.0
+D30,633,kosong,0.0
+D30,634,kosong,0.0
+D30,635,kosong,0.0
+D30,636,kosong,0.0
+D30,637,kosong,0.0
+D30,638,judul,0.0
+D30,639,judul,0.0
+D30,640,judul,0.0
+D30,641,judul,0.0
+D30,642,judul,0.0
+D30,643,judul,0.0
+D30,644,judul,0.0
+D30,651,total,9012545.91
+D30,652,section,0.0
+D30,678,kosong,0.0
+D30,679,kosong,0.0
+D30,680,kosong,0.0
+D30,681,kosong,0.0
+D30,682,kosong,0.0
+D30,683,judul,0.0
+D30,684,judul,0.0
+D30,685,judul,0.0
+D30,686,judul,0.0
+D30,687,judul,0.0
+D30,688,judul,0.0
+D30,689,judul,0.0
+D30,700,total,5329485.25
+D30,701,section,0.0
+D30,723,kosong,0.0
+D30,724,kosong,0.0
+D30,725,kosong,0.0
+D30,726,kosong,0.0
+D30,727,kosong,0.0
+D30,728,judul,0.0
+D30,729,judul,0.0
+D30,730,judul,0.0
+D30,731,judul,0.0
+D30,732,judul,0.0
+D30,733,judul,0.0
+D30,734,judul,0.0
+D30,755,total,8797497.37
+D30,756,section,0.0
+D30,771,kosong,0.0
+D30,772,kosong,0.0
+D30,773,kosong,0.0
+D30,774,kosong,0.0
+D30,775,kosong,0.0
+D30,776,judul,0.0
+D30,777,judul,0.0
+D30,778,judul,0.0
+D30,779,judul,0.0
+D30,780,judul,0.0
+D30,781,judul,0.0
+D30,782,judul,0.0
+D30,818,kosong,0.0
+D30,819,kosong,0.0
+D30,820,kosong,0.0
+D30,821,kosong,0.0
+D30,822,kosong,0.0
+D30,823,judul,0.0
+D30,824,judul,0.0
+D30,825,judul,0.0
+D30,826,judul,0.0
+D30,827,judul,0.0
+D30,828,judul,0.0
+D30,829,judul,0.0
+D30,863,kosong,0.0
+D30,864,kosong,0.0
+D30,865,kosong,0.0
+D30,866,kosong,0.0
+D30,867,kosong,0.0
+D30,868,judul,0.0
+D30,869,judul,0.0
+D30,870,judul,0.0
+D30,871,judul,0.0
+D30,872,judul,0.0
+D30,873,judul,0.0
+D30,874,judul,0.0
+D30,878,total,9901420.91
+D30,879,section,0.0
+D30,884,total,585617.52
+D30,885,section,0.0
+D30,890,total,361762.78
+D30,891,section,0.0
+D30,898,total,2682150.36
+D30,899,section,0.0
+D30,909,kosong,0.0
+D30,910,kosong,0.0
+D30,911,kosong,0.0
+D30,912,kosong,0.0
+D30,913,kosong,0.0
+D30,914,judul,0.0
+D30,915,judul,0.0
+D30,916,judul,0.0
+D30,917,judul,0.0
+D30,918,judul,0.0
+D30,919,judul,0.0
+D30,920,judul,0.0
+D30,929,total,1520101.89
+D30,930,section,0.0
+D30,957,kosong,0.0
+D30,958,kosong,0.0
+D30,959,kosong,0.0
+D30,960,kosong,0.0
+D30,961,kosong,0.0
+D30,962,judul,0.0
+D30,963,judul,0.0
+D30,964,judul,0.0
+D30,965,judul,0.0
+D30,966,judul,0.0
+D30,967,judul,0.0
+D30,968,judul,0.0
+D30,980,total,4068797.15
+D30,981,section,0.0
+D30,1001,kosong,0.0
+D30,1002,kosong,0.0
+D30,1003,kosong,0.0
+D30,1004,kosong,0.0
+D30,1005,kosong,0.0
+D30,1006,judul,0.0
+D30,1007,judul,0.0
+D30,1008,judul,0.0
+D30,1009,judul,0.0
+D30,1010,judul,0.0
+D30,1011,judul,0.0
+D30,1012,judul,0.0
+D30,1013,total,458803.34
+D30,1014,section,0.0
+D30,1030,total,790685.62
+D30,1031,section,0.0
+D30,1050,kosong,0.0
+D30,1051,kosong,0.0
+D30,1052,kosong,0.0
+D30,1053,kosong,0.0
+D30,1054,kosong,0.0
+D30,1055,judul,0.0
+D30,1056,judul,0.0
+D30,1057,judul,0.0
+D30,1058,judul,0.0
+D30,1059,judul,0.0
+D30,1060,judul,0.0
+D30,1061,judul,0.0
+D30,1098,kosong,0.0
+D30,1099,kosong,0.0
+D30,1100,kosong,0.0
+D30,1101,kosong,0.0
+D30,1102,kosong,0.0
+D30,1103,judul,0.0
+D30,1104,judul,0.0
+D30,1105,judul,0.0
+D30,1106,judul,0.0
+D30,1107,judul,0.0
+D30,1108,judul,0.0
+D30,1109,judul,0.0
+D30,1132,total,8656302.09
+D30,1133,section,0.0
+D30,1142,kosong,0.0
+D30,1143,kosong,0.0
+D30,1144,kosong,0.0
+D30,1145,kosong,0.0
+D30,1146,kosong,0.0
+D30,1147,judul,0.0
+D30,1148,judul,0.0
+D30,1149,judul,0.0
+D30,1150,judul,0.0
+D30,1151,judul,0.0
+D30,1152,judul,0.0
+D30,1153,judul,0.0
+D30,1167,total,543031.89
+D30,1168,section,0.0
+D30,1189,kosong,0.0
+D30,1190,kosong,0.0
+D30,1191,kosong,0.0
+D30,1192,kosong,0.0
+D30,1193,kosong,0.0
+D30,1194,judul,0.0
+D30,1195,judul,0.0
+D30,1196,judul,0.0
+D30,1197,judul,0.0
+D30,1198,judul,0.0
+D30,1199,judul,0.0
+D30,1200,judul,0.0
+D30,1236,kosong,0.0
+D30,1237,kosong,0.0
+D30,1238,kosong,0.0
+D30,1239,kosong,0.0
+D30,1240,kosong,0.0
+D30,1241,judul,0.0
+D30,1242,judul,0.0
+D30,1243,judul,0.0
+D30,1244,judul,0.0
+D30,1245,judul,0.0
+D30,1246,judul,0.0
+D30,1247,judul,0.0
+D30,1260,total,7463015.17
+D30,1261,section,0.0
+D30,1281,kosong,0.0
+D30,1282,kosong,0.0
+D30,1283,kosong,0.0
+D30,1284,kosong,0.0
+D30,1285,kosong,0.0
+D30,1286,judul,0.0
+D30,1287,judul,0.0
+D30,1288,judul,0.0
+D30,1289,judul,0.0
+D30,1290,judul,0.0
+D30,1291,judul,0.0
+D30,1292,judul,0.0
+D30,1320,total,1511072.81
+D30,1321,section,0.0
+D30,1330,kosong,0.0
+D30,1331,kosong,0.0
+D30,1332,kosong,0.0
+D30,1333,kosong,0.0
+D30,1334,kosong,0.0
+D30,1335,judul,0.0
+D30,1336,judul,0.0
+D30,1337,judul,0.0
+D30,1338,judul,0.0
+D30,1339,judul,0.0
+D30,1340,judul,0.0
+D30,1341,judul,0.0
+D30,1374,kosong,0.0
+D30,1375,kosong,0.0
+D30,1376,kosong,0.0
+D30,1377,kosong,0.0
+D30,1378,kosong,0.0
+D30,1379,judul,0.0
+D30,1380,judul,0.0
+D30,1381,judul,0.0
+D30,1382,judul,0.0
+D30,1383,judul,0.0
+D30,1384,judul,0.0
+D30,1385,judul,0.0
+D30,1422,kosong,0.0
+D30,1423,kosong,0.0
+D30,1424,kosong,0.0
+D30,1425,kosong,0.0
+D30,1426,kosong,0.0
+D30,1427,judul,0.0
+D30,1428,judul,0.0
+D30,1429,judul,0.0
+D30,1430,judul,0.0
+D30,1431,judul,0.0
+D30,1432,judul,0.0
+D30,1433,judul,0.0
+D30,1468,kosong,0.0
+D30,1469,kosong,0.0
+D30,1470,kosong,0.0
+D30,1471,kosong,0.0
+D30,1472,kosong,0.0
+D30,1473,judul,0.0
+D30,1474,judul,0.0
+D30,1475,judul,0.0
+D30,1476,judul,0.0
+D30,1477,judul,0.0
+D30,1478,judul,0.0
+D30,1479,judul,0.0
+D30,1487,total,21966359.55
+D30,1488,total,260562168.32
+D31,1,judul,0.0

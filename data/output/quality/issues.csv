@@ -1,0 +1,27 @@
+issue,source,example,first_row,rows
+baris kembar,D02,,336,1
+baris kembar,D09,,12,17
+baris kembar,D11,,1004,5
+baris kembar,D12,,78,1
+baris kembar,D13,,479,4
+baris kembar,D15,,48,14
+baris kembar,D19,,94,2
+baris kembar,D21,,856,9
+baris kembar,D22,,22,6
+baris kembar,D25,,3197,2
+baris kembar,D26,,24,2
+baris kembar,D27,,499,5
+baris kembar,D30,,720,2
+baris kembar,D31,,131,6
+"belum Terkirim, tetap dihitung",D15,Approved,797,50
+"belum Terkirim, tetap dihitung",D15,Kirim,167,503
+"belum Terkirim, tetap dihitung",D19,Approved,41,166
+"belum Terkirim, tetap dihitung",D19,Batal Kirim,32,14
+"belum Terkirim, tetap dihitung",D19,Kirim,39,134
+"belum Terkirim, tetap dihitung",D21,Approved,146,11
+"belum Terkirim, tetap dihitung",D21,Batal Kirim,486,1
+"belum Terkirim, tetap dihitung",D21,Kirim,38,193
+"belum Terkirim, tetap dihitung",D31,Kirim,32,56
+harga per pcs jauh dari median,D03,,212,1
+nama salesman kosong,D29,,84,1
+net berbeda dari kolom net di file,D18,,1100,416
