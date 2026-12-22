@@ -296,12 +296,15 @@ def _scan_rows(rows, where, index, file_sources, layout, output):
     amounts = {c for c, role in layout.roles.items() if role in VALUE_ROLES - {"word"}} if layout else set()
     for r, row in enumerate(rows, 1):
         if output and r == 1:
+            type_col = row.index("type") if "type" in row else None
             amounts = {c for c, title in enumerate(row) if title in OUTPUT_AMOUNTS}
         row_sources = [v for v in row if isinstance(v, str) and v in index.own]
         for c, v in enumerate(row):
             if not isinstance(v, (str, int)) or isinstance(v, bool) or v == "":
                 continue
             text = str(v)
+            if output and (text == "date" if r == 1 else c == type_col and text in ("I", "R", "B")):
+                continue  # words of the output format that are also real cells somewhere
             if output and c in amounts and DECIMAL.fullmatch(text):  # calculated, never a phone number
                 kinds = []
             elif c in amounts and AMOUNT.fullmatch(text):  # an amount may equal a real code by chance

@@ -162,3 +162,14 @@ def test_decimal_amount_is_not_a_phone_number(tmp_path):
     assert scan(tmp_path, Index({})) == []
     path.write_text(f"customer_number,dpp\n{amount},1\nC1,{phone}\nC1,0{phone[2:5]}.{phone[5:]}\n", encoding="utf8")
     assert len(scan(tmp_path, Index({}))) == 3
+
+
+def test_fixed_output_words_are_allowed_only_in_their_place(tmp_path):
+    out = tmp_path / "data" / "output"
+    out.mkdir(parents=True)
+    index = Index({"texts": ["DATE", "B"]})
+    path = out / "sales-all.csv"
+    path.write_text("city,date,type\nX,2025-04-01,B\n", encoding="utf8")
+    assert scan(tmp_path, index) == []
+    path.write_text("city,date,type\nB,DATE,DATE\n", encoding="utf8")
+    assert [f.location for f in scan(tmp_path, index)] == [f"baris 2 kolom {c}" for c in range(3)]

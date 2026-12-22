@@ -100,7 +100,7 @@ def test_zero_quantity_and_value_is_dropped():
 
 def test_people_products_and_codes():
     got = run("L06", dict(CASES[8][1]))
-    assert (got["customer_number"], got["salesman_name"], got["raw_product"]) == ("C9", "BUDI", "SNACK")
+    assert [got[k] for k in ("customer_number", "raw_product", "salesman_name")] == ["C9", "SNACK", "BUDI"]
     assert run("L14", {12: "1 - BUDI", 21: 1, 38: 9})["salesman_name"] == "BUDI"
     assert run("L03", {9: "SNACK ORI", 10: "48X 110G", 12: 1, 15: 9, 16: 10})["raw_product"] == "SNACK ORI 48X 110G"
     assert run("L05", {15: 37, 12: "X", 39: 1, 54: 9})["customer_number"] == "37"

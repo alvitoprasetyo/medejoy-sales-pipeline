@@ -32,7 +32,7 @@ class Matcher:
 
     def __init__(self, rules, products_by_area):
         self.price_marks = [re.compile(p) for p in rules["price_marks"]]
-        self.patterns = [(re.compile(rf"(?<!\d)(?:{p})(?!\d)"), w) for p, w in rules["patterns"]]
+        self.patterns = [(re.compile(rf"(?<!\d)(?:{pack})(?!\d)"), int(grams)) for pack, grams in rules["patterns"]]
         self.weights = {written: int(w) for w, group in rules["weights"].items() for written in group}
         self.flavors = [(re.compile(rf"(?<![A-Z]){re.escape(clean(a))}(?![A-Z])"), flavor)
                         for flavor, aliases in rules["flavors"].items() for a in aliases]
@@ -104,8 +104,8 @@ def enrich(rec, item, matcher, distributors):
         kind = "I"
     else:
         kind = "R" if qty < 0 or dpp < 0 else "B" if dpp == 0 else "I"
-    shop = distributors[item.source]
-    values = [item.area.capitalize(), shop["distributor"], rec["customer_number"], shop["city"], shop["sales_district"],
+    master = distributors[item.source]
+    values = [item.area.capitalize(), master["distributor"], rec["customer_number"], master["city"], master["sales_district"],
               rec["salesman_name"], rec["date"], rec["date"].year, rec["date"].month, product.code, product.name,
               product.packaging, product.weight_gram, product.flavor, _tidy(qty), uom, _tidy(qty_pcs), _tidy(unit_price),
               _money(qty * (unit_price or 0) - dpp), dpp, vat, _money(dpp + vat), kind]

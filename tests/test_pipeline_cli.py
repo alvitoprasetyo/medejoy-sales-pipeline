@@ -122,7 +122,7 @@ def _refuse(self, target):
 def test_screen_never_shows_values_or_names(tmp_path, capsys, change):
     cli.main(["--data", str(folder(tmp_path, [line(1), line(2, **change)]))])
     screen = "".join(capsys.readouterr())
-    assert not any(word in screen for word in ("RAHASIA", "7654321", "111000", "BUDI", "TOKO", "CV. A"))
+    assert not any(word in screen for word in ("RAHASIA", "7654321", "111000", "TOKO", "CV. A", "BUDI"))
     assert "D01" in screen
 
 
