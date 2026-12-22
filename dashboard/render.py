@@ -15,7 +15,7 @@ TEMPLATE = Path(__file__).with_name("template.html")
 def _pct(rate):
     if rate == 0:
         return "0%"
-    return "&lt;0.1%" if rate < 0.0005 else f"{rate:.1%}"
+    return "&lt;0.1%" if 0 < rate < 0.0005 else f"{rate:.1%}"
 
 
 def _rupiah(value):
@@ -27,7 +27,7 @@ def _weight(grams):
 
 
 def _bar(share, kind):
-    return f'<span class="track"><span class="bar {kind}" style="width:{share:.1%}"></span></span>'
+    return f'<span class="track"><span class="bar {kind}" style="width:{max(share, 0):.1%}"></span></span>'
 
 
 def _row(head, *cells):
@@ -95,7 +95,7 @@ Do not compare them with another distributor's. Rounded to whole rupiah.</captio
 <caption>Best-selling products, in units after returns.</caption>
 <tbody>
 {top}
-<tr class="sum"><th scope="row">All products</th><td>{u.net:,}</td></tr>
+<tr class="sum"><th scope="row">All products, after returns</th><td>{u.net:,}</td></tr>
 {_row("Units returned", rate)}
 {_row("Discount", discount)}
 </tbody>

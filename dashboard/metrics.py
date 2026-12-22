@@ -43,7 +43,8 @@ class Units(NamedTuple):
 
 def load(root: Path) -> Data:
     output = root / "output"
-    sales = pd.read_csv(output / "sales-all.csv", dtype={"customer_number": str}, low_memory=False)
+    sales = pd.read_csv(output / "sales-all.csv", dtype={"customer_number": str}, low_memory=False,
+                        keep_default_na=False, na_values=[""])  # a store may be called "NA"
     manifest = pd.read_csv(root / "raw" / "manifest.csv")
     sales["source"] = sales["distributor"].map(dict(zip(manifest["distributor"], manifest["source"])))
     if sales["source"].isna().any():

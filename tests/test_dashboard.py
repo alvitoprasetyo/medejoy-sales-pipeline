@@ -161,3 +161,10 @@ def test_readme_lists_assumptions(readme):
 def test_readme_is_short(readme):
     main_part = re.sub(r"```.*?```", "", readme.split("## Assumptions and limits")[0], flags=re.S)
     assert len(main_part.split()) <= 300
+
+
+def test_product_returned_more_than_sold_has_no_bar():
+    page = render(data(sale_in_april(), sale_in_april(flavor="HONEY", qty_pcs=10),
+                       sale_in_april(flavor="HONEY", type="R", qty_pcs=-30)))
+    assert "width:0.0%" in page and "width:-" not in page
+    assert re.search(r"-25\.0%</td><td>-20<", page)

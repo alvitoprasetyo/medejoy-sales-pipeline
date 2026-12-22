@@ -111,14 +111,17 @@ def repo():
 @pytest.fixture(scope="module")
 def by_hand():
     """Totals per distributor name, added up without pandas and without metrics.py."""
-    totals = defaultdict(lambda: defaultdict(Decimal))
+    totals, customers = defaultdict(lambda: defaultdict(Decimal)), defaultdict(set)
     with SALES.open(encoding="utf-8", newline="") as f:
         for row in csv.DictReader(f):
             t = totals[row["distributor"]]
             t["rows"] += 1
             t["pcs " + row["type"]] += Decimal(row["qty_pcs"])
+            customers[row["distributor"]].add(row["customer_number"])
             for column in ("dpp", "vat", "net_price", "qty_pcs"):
                 t[column] += Decimal(row[column])
+    for name, codes in customers.items():
+        totals[name]["customers"] = Decimal(len(codes))
     with (DATA / "raw" / "manifest.csv").open(encoding="utf-8", newline="") as f:
         return {row["source"]: totals[row["distributor"]] for row in csv.DictReader(f)}
 
@@ -149,19 +152,30 @@ def test_every_distributor_equals_the_csv(repo, by_hand):
     assert len(by_hand) == 31
     for source, t in by_hand.items():
         d = distributor(repo, source)
-        assert d["rows"] == t["rows"]
+        assert (d["rows"], d["customers"]) == (t["rows"], t["customers"])
         assert d["units"].net == t["qty_pcs"]
         for key, column in (("dpp_net", "dpp"), ("vat", "vat"), ("net", "net_price")):
             assert abs(Decimal(d[key]) - t[column]) <= Decimal("0.01"), (source, key)
         assert d["dpp_sold"] - d["dpp_returned"] == pytest.approx(d["dpp_net"], abs=0.01)
 
 
-def test_unknown_distributor_stops(tmp_path):
-    (tmp_path / "output" / "quality").mkdir(parents=True)
-    (tmp_path / "raw").mkdir()
-    (tmp_path / "output" / "sales-all.csv").write_text("distributor,customer_number\nCV. LAIN,1\n", encoding="utf-8")
+def write_output(root, sales):
+    (root / "output" / "quality").mkdir(parents=True)
+    (root / "raw").mkdir()
+    (root / "output" / "sales-all.csv").write_text(sales, encoding="utf-8")
     for name in ("reconciliation", "dropped_rows", "issues"):
-        (tmp_path / "output" / "quality" / f"{name}.csv").write_text("source\n", encoding="utf-8")
-    (tmp_path / "raw" / "manifest.csv").write_text("source,distributor\nD01,CV. UJI\n", encoding="utf-8")
+        (root / "output" / "quality" / f"{name}.csv").write_text("source\n", encoding="utf-8")
+    (root / "raw" / "manifest.csv").write_text("source,distributor\nD01,CV. UJI\n", encoding="utf-8")
+
+
+def test_unknown_distributor_stops(tmp_path):
+    write_output(tmp_path, "distributor,customer_number\nCV. LAIN,1\n")
     with pytest.raises(ValueError):
         load(tmp_path)
+
+
+def test_name_that_looks_like_a_missing_value_is_kept(tmp_path):
+    write_output(tmp_path, "distributor,customer_number,salesman_name,qty\nCV. UJI,NA,None,\n")
+    row = load(tmp_path).sales.iloc[0]
+    assert (row.customer_number, row.salesman_name) == ("NA", "None")
+    assert pd.isna(row.qty)

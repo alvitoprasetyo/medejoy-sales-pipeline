@@ -52,7 +52,7 @@ main > section { margin-top: 3.5rem; }
 .scroll { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 caption { text-align: left; padding-bottom: .5rem; }
-th, td { padding: .35rem .6rem .35rem 0; border-bottom: 1px solid var(--rule); text-align: right; vertical-align: top; }
+th, td { padding: .35rem .4rem .35rem 0; border-bottom: 1px solid var(--rule); text-align: right; vertical-align: top; }
 th { font-weight: 400; }
 thead th { color: var(--quiet); vertical-align: bottom; }
 th:first-child, .text { text-align: left; }
@@ -84,6 +84,8 @@ code { overflow-wrap: anywhere; }
   header { padding-top: 3.5rem; }
   main > section { margin-top: 5rem; }
   .split { grid-template-columns: 1fr 1fr; }
+  th, td { padding-right: .6rem; }
+  td:last-child, th:last-child { padding-right: 0; }
 }
 </style>
 <noscript><style>.pick { display: none; }</style></noscript>
@@ -279,7 +281,7 @@ code { overflow-wrap: anywhere; }
 <caption>Best-selling products, in units after returns.</caption>
 <tbody>
 <tr><th scope="row">Original 100 g</th><td>13,578</td></tr><tr><th scope="row">Spicy 100 g</th><td>10,880</td></tr><tr><th scope="row">Salted 100 g</th><td>7,287</td></tr><tr><th scope="row">Onion 100 g</th><td>1,726</td></tr><tr><th scope="row">Honey 100 g</th><td>1,433</td></tr>
-<tr class="sum"><th scope="row">All products</th><td>34,904</td></tr>
+<tr class="sum"><th scope="row">All products, after returns</th><td>34,904</td></tr>
 <tr><th scope="row">Units returned</th><td>0.1% of units sold</td></tr>
 <tr><th scope="row">Discount</th><td>6.4% of the price before discount</td></tr>
 </tbody>
@@ -309,7 +311,7 @@ code { overflow-wrap: anywhere; }
 <caption>Best-selling products, in units after returns.</caption>
 <tbody>
 <tr><th scope="row">Original 6 g</th><td>65,902</td></tr><tr><th scope="row">Spicy 6 g</th><td>37,148</td></tr><tr><th scope="row">Salted 6 g</th><td>19,539</td></tr><tr><th scope="row">Honey 6 g</th><td>11,747</td></tr><tr><th scope="row">Spicy 100 g</th><td>5,361</td></tr>
-<tr class="sum"><th scope="row">All products</th><td>161,364</td></tr>
+<tr class="sum"><th scope="row">All products, after returns</th><td>161,364</td></tr>
 <tr><th scope="row">Units returned</th><td>1.4% of units sold</td></tr>
 <tr><th scope="row">Discount</th><td>2.4% of the price before discount</td></tr>
 </tbody>
@@ -339,7 +341,7 @@ code { overflow-wrap: anywhere; }
 <caption>Best-selling products, in units after returns.</caption>
 <tbody>
 <tr><th scope="row">Original 6 g</th><td>104,000</td></tr><tr><th scope="row">Spicy 6 g</th><td>9,200</td></tr><tr><th scope="row">Salted 6 g</th><td>5,600</td></tr><tr><th scope="row">Onion 6 g</th><td>4,000</td></tr><tr><th scope="row">Honey 6 g</th><td>2,400</td></tr>
-<tr class="sum"><th scope="row">All products</th><td>126,559</td></tr>
+<tr class="sum"><th scope="row">All products, after returns</th><td>126,559</td></tr>
 <tr><th scope="row">Units returned</th><td>none recorded</td></tr>
 <tr><th scope="row">Discount</th><td>&lt;0.1% of the price before discount</td></tr>
 </tbody>
@@ -369,7 +371,7 @@ code { overflow-wrap: anywhere; }
 <caption>Best-selling products, in units after returns.</caption>
 <tbody>
 <tr><th scope="row">Original 6 g</th><td>97,800</td></tr><tr><th scope="row">Spicy 6 g</th><td>30,460</td></tr><tr><th scope="row">Salted 6 g</th><td>14,820</td></tr><tr><th scope="row">Honey 6 g</th><td>5,420</td></tr><tr><th scope="row">Original 54 g</th><td>3,392</td></tr>
-<tr class="sum"><th scope="row">All products</th><td>165,191</td></tr>
+<tr class="sum"><th scope="row">All products, after returns</th><td>165,191</td></tr>
 <tr><th scope="row">Units returned</th><td>none recorded</td></tr>
 <tr><th scope="row">Discount</th><td>4.4% of the price before discount</td></tr>
 </tbody>
@@ -399,7 +401,7 @@ code { overflow-wrap: anywhere; }
 <caption>Best-selling products, in units after returns.</caption>
 <tbody>
 <tr><th scope="row">Original 6 g</th><td>36,800</td></tr><tr><th scope="row">Spicy 6 g</th><td>35,896</td></tr><tr><th scope="row">Salted 6 g</th><td>6,424</td></tr><tr><th scope="row">Honey 6 g</th><td>3,859</td></tr><tr><th scope="row">Original 54 g</th><td>2,013</td></tr>
-<tr class="sum"><th scope="row">All products</th><td>98,721</td></tr>
+<tr class="sum"><th scope="row">All products, after returns</th><td>98,721</td></tr>
 <tr><th scope="row">Units returned</th><td>0.9% of units sold</td></tr>
 <tr><th scope="row">Discount</th><td>1.5% of the price before discount</td></tr>
 </tbody>
@@ -429,7 +431,7 @@ code { overflow-wrap: anywhere; }
 <caption>Best-selling products, in units after returns.</caption>
 <tbody>
 <tr><th scope="row">Original 6 g</th><td>11,400</td></tr><tr><th scope="row">Spicy 6 g</th><td>10,300</td></tr><tr><th scope="row">Spicy 100 g</th><td>3,926</td></tr><tr><th scope="row">Salted 6 g</th><td>3,100</td></tr><tr><th scope="row">Original 100 g</th><td>2,726</td></tr>
-<tr class="sum"><th scope="row">All products</th><td>34,112</td></tr>
+<tr class="sum"><th scope="row">All products, after returns</th><td>34,112</td></tr>
 <tr><th scope="row">Units returned</th><td>0.5% of units sold</td></tr>
 <tr><th scope="row">Discount</th><td>3.8% of the price before discount</td></tr>
 </tbody>
@@ -459,7 +461,7 @@ code { overflow-wrap: anywhere; }
 <caption>Best-selling products, in units after returns.</caption>
 <tbody>
 <tr><th scope="row">Spicy 6 g</th><td>26,520</td></tr><tr><th scope="row">Original 6 g</th><td>8,840</td></tr><tr><th scope="row">Salted 6 g</th><td>1,400</td></tr><tr><th scope="row">Honey 6 g</th><td>1,080</td></tr><tr><th scope="row">Spicy 24 g</th><td>1,032</td></tr>
-<tr class="sum"><th scope="row">All products</th><td>42,040</td></tr>
+<tr class="sum"><th scope="row">All products, after returns</th><td>42,040</td></tr>
 <tr><th scope="row">Units returned</th><td>4.4% of units sold</td></tr>
 <tr><th scope="row">Discount</th><td>0.7% of the price before discount</td></tr>
 </tbody>
@@ -489,7 +491,7 @@ code { overflow-wrap: anywhere; }
 <caption>Best-selling products, in units after returns.</caption>
 <tbody>
 <tr><th scope="row">Original 6 g</th><td>372,440</td></tr><tr><th scope="row">Spicy 6 g</th><td>260,700</td></tr><tr><th scope="row">Salted 6 g</th><td>16,060</td></tr><tr><th scope="row">Honey 6 g</th><td>14,480</td></tr><tr><th scope="row">Spicy 100 g</th><td>13,492</td></tr>
-<tr class="sum"><th scope="row">All products</th><td>735,373</td></tr>
+<tr class="sum"><th scope="row">All products, after returns</th><td>735,373</td></tr>
 <tr><th scope="row">Units returned</th><td>none recorded</td></tr>
 <tr><th scope="row">Discount</th><td>4.5% of the price before discount</td></tr>
 </tbody>
@@ -519,7 +521,7 @@ code { overflow-wrap: anywhere; }
 <caption>Best-selling products, in units after returns.</caption>
 <tbody>
 <tr><th scope="row">Original 6 g</th><td>12,578</td></tr><tr><th scope="row">Original 100 g</th><td>1,993</td></tr><tr><th scope="row">Spicy 54 g</th><td>1,955</td></tr><tr><th scope="row">Original 54 g</th><td>1,750</td></tr><tr><th scope="row">Spicy 100 g</th><td>1,211</td></tr>
-<tr class="sum"><th scope="row">All products</th><td>25,635</td></tr>
+<tr class="sum"><th scope="row">All products, after returns</th><td>25,635</td></tr>
 <tr><th scope="row">Units returned</th><td>3.7% of units sold</td></tr>
 <tr><th scope="row">Discount</th><td>4.5% of the price before discount</td></tr>
 </tbody>
@@ -549,7 +551,7 @@ code { overflow-wrap: anywhere; }
 <caption>Best-selling products, in units after returns.</caption>
 <tbody>
 <tr><th scope="row">Original 6 g</th><td>129,275</td></tr><tr><th scope="row">Spicy 6 g</th><td>30,714</td></tr><tr><th scope="row">Salted 6 g</th><td>29,050</td></tr><tr><th scope="row">Honey 6 g</th><td>10,160</td></tr><tr><th scope="row">Original 54 g</th><td>3,028</td></tr>
-<tr class="sum"><th scope="row">All products</th><td>219,828</td></tr>
+<tr class="sum"><th scope="row">All products, after returns</th><td>219,828</td></tr>
 <tr><th scope="row">Units returned</th><td>1.1% of units sold</td></tr>
 <tr><th scope="row">Discount</th><td>1.8% of the price before discount</td></tr>
 </tbody>
@@ -579,7 +581,7 @@ code { overflow-wrap: anywhere; }
 <caption>Best-selling products, in units after returns.</caption>
 <tbody>
 <tr><th scope="row">Original 6 g</th><td>310,482</td></tr><tr><th scope="row">Spicy 6 g</th><td>190,878</td></tr><tr><th scope="row">Salted 6 g</th><td>43,247</td></tr><tr><th scope="row">Original 100 g</th><td>28,023</td></tr><tr><th scope="row">Spicy 100 g</th><td>23,614</td></tr>
-<tr class="sum"><th scope="row">All products</th><td>659,865</td></tr>
+<tr class="sum"><th scope="row">All products, after returns</th><td>659,865</td></tr>
 <tr><th scope="row">Units returned</th><td>1.1% of units sold</td></tr>
 <tr><th scope="row">Discount</th><td>4.3% of the price before discount</td></tr>
 </tbody>
@@ -609,7 +611,7 @@ code { overflow-wrap: anywhere; }
 <caption>Best-selling products, in units after returns.</caption>
 <tbody>
 <tr><th scope="row">Original 6 g</th><td>46,780</td></tr><tr><th scope="row">Spicy 6 g</th><td>11,460</td></tr><tr><th scope="row">Salted 6 g</th><td>2,860</td></tr><tr><th scope="row">Honey 6 g</th><td>2,560</td></tr><tr><th scope="row">Original 12 g</th><td>2,090</td></tr>
-<tr class="sum"><th scope="row">All products</th><td>72,097</td></tr>
+<tr class="sum"><th scope="row">All products, after returns</th><td>72,097</td></tr>
 <tr><th scope="row">Units returned</th><td>0.7% of units sold</td></tr>
 <tr><th scope="row">Discount</th><td>0.5% of the price before discount</td></tr>
 </tbody>
@@ -639,7 +641,7 @@ code { overflow-wrap: anywhere; }
 <caption>Best-selling products, in units after returns.</caption>
 <tbody>
 <tr><th scope="row">Original 6 g</th><td>93,656</td></tr><tr><th scope="row">Spicy 6 g</th><td>91,070</td></tr><tr><th scope="row">Spicy 100 g</th><td>17,870</td></tr><tr><th scope="row">Original 100 g</th><td>17,098</td></tr><tr><th scope="row">Salted 6 g</th><td>12,561</td></tr>
-<tr class="sum"><th scope="row">All products</th><td>274,025</td></tr>
+<tr class="sum"><th scope="row">All products, after returns</th><td>274,025</td></tr>
 <tr><th scope="row">Units returned</th><td>0.1% of units sold</td></tr>
 <tr><th scope="row">Discount</th><td>4.7% of the price before discount</td></tr>
 </tbody>
@@ -669,7 +671,7 @@ code { overflow-wrap: anywhere; }
 <caption>Best-selling products, in units after returns.</caption>
 <tbody>
 <tr><th scope="row">Spicy 6 g</th><td>132,610</td></tr><tr><th scope="row">Honey 6 g</th><td>400</td></tr><tr><th scope="row">Original 100 g</th><td>206</td></tr><tr><th scope="row">Original 54 g</th><td>192</td></tr><tr><th scope="row">Cheese 100 g</th><td>135</td></tr>
-<tr class="sum"><th scope="row">All products</th><td>127,136</td></tr>
+<tr class="sum"><th scope="row">All products, after returns</th><td>127,136</td></tr>
 <tr><th scope="row">Units returned</th><td>10.8% of units sold</td></tr>
 <tr><th scope="row">Discount</th><td>none recorded</td></tr>
 </tbody>
@@ -699,7 +701,7 @@ code { overflow-wrap: anywhere; }
 <caption>Best-selling products, in units after returns.</caption>
 <tbody>
 <tr><th scope="row">Original 6 g</th><td>84,900</td></tr><tr><th scope="row">Spicy 6 g</th><td>20,200</td></tr><tr><th scope="row">Salted 6 g</th><td>13,100</td></tr><tr><th scope="row">Original 12 g</th><td>7,880</td></tr><tr><th scope="row">Honey 6 g</th><td>7,700</td></tr>
-<tr class="sum"><th scope="row">All products</th><td>169,576</td></tr>
+<tr class="sum"><th scope="row">All products, after returns</th><td>169,576</td></tr>
 <tr><th scope="row">Units returned</th><td>none recorded</td></tr>
 <tr><th scope="row">Discount</th><td>1.2% of the price before discount</td></tr>
 </tbody>
@@ -729,7 +731,7 @@ code { overflow-wrap: anywhere; }
 <caption>Best-selling products, in units after returns.</caption>
 <tbody>
 <tr><th scope="row">Original 100 g</th><td>675</td></tr><tr><th scope="row">Salted 100 g</th><td>339</td></tr><tr><th scope="row">Spicy 54 g</th><td>276</td></tr><tr><th scope="row">Cheese 100 g</th><td>261</td></tr><tr><th scope="row">Honey 54 g</th><td>243</td></tr>
-<tr class="sum"><th scope="row">All products</th><td>3,635</td></tr>
+<tr class="sum"><th scope="row">All products, after returns</th><td>3,635</td></tr>
 <tr><th scope="row">Units returned</th><td>none recorded</td></tr>
 <tr><th scope="row">Discount</th><td>0.5% of the price before discount</td></tr>
 </tbody>
@@ -759,7 +761,7 @@ code { overflow-wrap: anywhere; }
 <caption>Best-selling products, in units after returns.</caption>
 <tbody>
 <tr><th scope="row">Spicy 6 g</th><td>257,693</td></tr><tr><th scope="row">Spicy 100 g</th><td>10,740</td></tr><tr><th scope="row">Original 6 g</th><td>6,980</td></tr><tr><th scope="row">Original 100 g</th><td>5,406</td></tr><tr><th scope="row">Spicy 54 g</th><td>2,922</td></tr>
-<tr class="sum"><th scope="row">All products</th><td>294,327</td></tr>
+<tr class="sum"><th scope="row">All products, after returns</th><td>294,327</td></tr>
 <tr><th scope="row">Units returned</th><td>1.3% of units sold</td></tr>
 <tr><th scope="row">Discount</th><td>&lt;0.1% of the price before discount</td></tr>
 </tbody>
@@ -789,7 +791,7 @@ code { overflow-wrap: anywhere; }
 <caption>Best-selling products, in units after returns.</caption>
 <tbody>
 <tr><th scope="row">Spicy 100 g</th><td>35,540</td></tr><tr><th scope="row">Spicy 6 g</th><td>31,558</td></tr><tr><th scope="row">Original 6 g</th><td>23,480</td></tr><tr><th scope="row">Original 100 g</th><td>23,295</td></tr><tr><th scope="row">Salted 100 g</th><td>11,638</td></tr>
-<tr class="sum"><th scope="row">All products</th><td>159,233</td></tr>
+<tr class="sum"><th scope="row">All products, after returns</th><td>159,233</td></tr>
 <tr><th scope="row">Units returned</th><td>none recorded</td></tr>
 <tr><th scope="row">Discount</th><td>3.9% of the price before discount</td></tr>
 </tbody>
@@ -819,7 +821,7 @@ code { overflow-wrap: anywhere; }
 <caption>Best-selling products, in units after returns.</caption>
 <tbody>
 <tr><th scope="row">Original 6 g</th><td>110,060</td></tr><tr><th scope="row">Spicy 6 g</th><td>11,420</td></tr><tr><th scope="row">Salted 6 g</th><td>11,340</td></tr><tr><th scope="row">Spicy 100 g</th><td>7,917</td></tr><tr><th scope="row">Original 100 g</th><td>7,591</td></tr>
-<tr class="sum"><th scope="row">All products</th><td>176,572</td></tr>
+<tr class="sum"><th scope="row">All products, after returns</th><td>176,572</td></tr>
 <tr><th scope="row">Units returned</th><td>none recorded</td></tr>
 <tr><th scope="row">Discount</th><td>3.2% of the price before discount</td></tr>
 </tbody>
@@ -849,7 +851,7 @@ code { overflow-wrap: anywhere; }
 <caption>Best-selling products, in units after returns.</caption>
 <tbody>
 <tr><th scope="row">Spicy 6 g</th><td>367,200</td></tr><tr><th scope="row">Original 6 g</th><td>292,800</td></tr><tr><th scope="row">Honey 6 g</th><td>8,200</td></tr><tr><th scope="row">Salted 6 g</th><td>6,200</td></tr><tr><th scope="row">Onion 6 g</th><td>4,200</td></tr>
-<tr class="sum"><th scope="row">All products</th><td>683,064</td></tr>
+<tr class="sum"><th scope="row">All products, after returns</th><td>683,064</td></tr>
 <tr><th scope="row">Units returned</th><td>none recorded</td></tr>
 <tr><th scope="row">Discount</th><td>5.2% of the price before discount</td></tr>
 </tbody>
@@ -879,7 +881,7 @@ code { overflow-wrap: anywhere; }
 <caption>Best-selling products, in units after returns.</caption>
 <tbody>
 <tr><th scope="row">Original 6 g</th><td>123,100</td></tr><tr><th scope="row">Spicy 6 g</th><td>17,240</td></tr><tr><th scope="row">Salted 6 g</th><td>14,260</td></tr><tr><th scope="row">Honey 6 g</th><td>4,740</td></tr><tr><th scope="row">Onion 6 g</th><td>3,000</td></tr>
-<tr class="sum"><th scope="row">All products</th><td>178,547</td></tr>
+<tr class="sum"><th scope="row">All products, after returns</th><td>178,547</td></tr>
 <tr><th scope="row">Units returned</th><td>none recorded</td></tr>
 <tr><th scope="row">Discount</th><td>1.2% of the price before discount</td></tr>
 </tbody>
@@ -909,7 +911,7 @@ code { overflow-wrap: anywhere; }
 <caption>Best-selling products, in units after returns.</caption>
 <tbody>
 <tr><th scope="row">Original 100 g</th><td>2,275</td></tr><tr><th scope="row">Spicy 100 g</th><td>1,569</td></tr><tr><th scope="row">Original 54 g</th><td>1,106</td></tr><tr><th scope="row">Spicy 54 g</th><td>721</td></tr><tr><th scope="row">Original 6 g</th><td>654</td></tr>
-<tr class="sum"><th scope="row">All products</th><td>8,484</td></tr>
+<tr class="sum"><th scope="row">All products, after returns</th><td>8,484</td></tr>
 <tr><th scope="row">Units returned</th><td>4.2% of units sold</td></tr>
 <tr><th scope="row">Discount</th><td>1.3% of the price before discount</td></tr>
 </tbody>
@@ -939,7 +941,7 @@ code { overflow-wrap: anywhere; }
 <caption>Best-selling products, in units after returns.</caption>
 <tbody>
 <tr><th scope="row">Original 6 g</th><td>598,549</td></tr><tr><th scope="row">Spicy 6 g</th><td>88,334</td></tr><tr><th scope="row">Salted 6 g</th><td>76,176</td></tr><tr><th scope="row">Honey 6 g</th><td>22,510</td></tr><tr><th scope="row">Onion 6 g</th><td>9,000</td></tr>
-<tr class="sum"><th scope="row">All products</th><td>827,034</td></tr>
+<tr class="sum"><th scope="row">All products, after returns</th><td>827,034</td></tr>
 <tr><th scope="row">Units returned</th><td>3.4% of units sold</td></tr>
 <tr><th scope="row">Discount</th><td>2.1% of the price before discount</td></tr>
 </tbody>
@@ -969,7 +971,7 @@ code { overflow-wrap: anywhere; }
 <caption>Best-selling products, in units after returns.</caption>
 <tbody>
 <tr><th scope="row">Original 100 g</th><td>53,703</td></tr><tr><th scope="row">Spicy 100 g</th><td>39,807</td></tr><tr><th scope="row">Salted 100 g</th><td>12,571</td></tr><tr><th scope="row">Honey 100 g</th><td>12,339</td></tr><tr><th scope="row">Onion 100 g</th><td>10,098</td></tr>
-<tr class="sum"><th scope="row">All products</th><td>144,459</td></tr>
+<tr class="sum"><th scope="row">All products, after returns</th><td>144,459</td></tr>
 <tr><th scope="row">Units returned</th><td>2.4% of units sold</td></tr>
 <tr><th scope="row">Discount</th><td>5.9% of the price before discount</td></tr>
 </tbody>
@@ -999,7 +1001,7 @@ code { overflow-wrap: anywhere; }
 <caption>Best-selling products, in units after returns.</caption>
 <tbody>
 <tr><th scope="row">Original 6 g</th><td>50,971</td></tr><tr><th scope="row">Spicy 6 g</th><td>36,647</td></tr><tr><th scope="row">Spicy 100 g</th><td>9,728</td></tr><tr><th scope="row">Original 100 g</th><td>6,948</td></tr><tr><th scope="row">Honey 6 g</th><td>5,481</td></tr>
-<tr class="sum"><th scope="row">All products</th><td>130,322</td></tr>
+<tr class="sum"><th scope="row">All products, after returns</th><td>130,322</td></tr>
 <tr><th scope="row">Units returned</th><td>7.5% of units sold</td></tr>
 <tr><th scope="row">Discount</th><td>3.5% of the price before discount</td></tr>
 </tbody>
@@ -1029,7 +1031,7 @@ code { overflow-wrap: anywhere; }
 <caption>Best-selling products, in units after returns.</caption>
 <tbody>
 <tr><th scope="row">Original 6 g</th><td>138,460</td></tr><tr><th scope="row">Spicy 6 g</th><td>21,100</td></tr><tr><th scope="row">Honey 6 g</th><td>6,260</td></tr><tr><th scope="row">Salted 6 g</th><td>5,240</td></tr><tr><th scope="row">Original 100 g</th><td>4,343</td></tr>
-<tr class="sum"><th scope="row">All products</th><td>194,935</td></tr>
+<tr class="sum"><th scope="row">All products, after returns</th><td>194,935</td></tr>
 <tr><th scope="row">Units returned</th><td>none recorded</td></tr>
 <tr><th scope="row">Discount</th><td>3.9% of the price before discount</td></tr>
 </tbody>
@@ -1059,7 +1061,7 @@ code { overflow-wrap: anywhere; }
 <caption>Best-selling products, in units after returns.</caption>
 <tbody>
 <tr><th scope="row">Spicy 100 g</th><td>7,074</td></tr><tr><th scope="row">Original 100 g</th><td>6,299</td></tr><tr><th scope="row">Salted 100 g</th><td>2,119</td></tr><tr><th scope="row">Original 54 g</th><td>1,372</td></tr><tr><th scope="row">Honey 100 g</th><td>1,363</td></tr>
-<tr class="sum"><th scope="row">All products</th><td>23,380</td></tr>
+<tr class="sum"><th scope="row">All products, after returns</th><td>23,380</td></tr>
 <tr><th scope="row">Units returned</th><td>4.0% of units sold</td></tr>
 <tr><th scope="row">Discount</th><td>3.4% of the price before discount</td></tr>
 </tbody>
@@ -1089,7 +1091,7 @@ code { overflow-wrap: anywhere; }
 <caption>Best-selling products, in units after returns.</caption>
 <tbody>
 <tr><th scope="row">Original 100 g</th><td>26,114</td></tr><tr><th scope="row">Original 6 g</th><td>21,258</td></tr><tr><th scope="row">Spicy 100 g</th><td>16,659</td></tr><tr><th scope="row">Honey 100 g</th><td>9,686</td></tr><tr><th scope="row">Salted 100 g</th><td>8,750</td></tr>
-<tr class="sum"><th scope="row">All products</th><td>94,396</td></tr>
+<tr class="sum"><th scope="row">All products, after returns</th><td>94,396</td></tr>
 <tr><th scope="row">Units returned</th><td>2.6% of units sold</td></tr>
 <tr><th scope="row">Discount</th><td>&lt;0.1% of the price before discount</td></tr>
 </tbody>
@@ -1119,7 +1121,7 @@ code { overflow-wrap: anywhere; }
 <caption>Best-selling products, in units after returns.</caption>
 <tbody>
 <tr><th scope="row">Original 6 g</th><td>157,638</td></tr><tr><th scope="row">Spicy 6 g</th><td>74,531</td></tr><tr><th scope="row">Salted 6 g</th><td>19,500</td></tr><tr><th scope="row">Honey 6 g</th><td>10,040</td></tr><tr><th scope="row">Onion 6 g</th><td>6,830</td></tr>
-<tr class="sum"><th scope="row">All products</th><td>280,565</td></tr>
+<tr class="sum"><th scope="row">All products, after returns</th><td>280,565</td></tr>
 <tr><th scope="row">Units returned</th><td>0.1% of units sold</td></tr>
 <tr><th scope="row">Discount</th><td>none recorded</td></tr>
 </tbody>
@@ -1149,7 +1151,7 @@ code { overflow-wrap: anywhere; }
 <caption>Best-selling products, in units after returns.</caption>
 <tbody>
 <tr><th scope="row">Original 6 g</th><td>207,951</td></tr><tr><th scope="row">Spicy 6 g</th><td>7,460</td></tr><tr><th scope="row">Honey 6 g</th><td>4,800</td></tr><tr><th scope="row">Salted 6 g</th><td>4,440</td></tr><tr><th scope="row">Original 54 g</th><td>2,832</td></tr>
-<tr class="sum"><th scope="row">All products</th><td>235,385</td></tr>
+<tr class="sum"><th scope="row">All products, after returns</th><td>235,385</td></tr>
 <tr><th scope="row">Units returned</th><td>7.4% of units sold</td></tr>
 <tr><th scope="row">Discount</th><td>2.8% of the price before discount</td></tr>
 </tbody>
@@ -1179,7 +1181,7 @@ code { overflow-wrap: anywhere; }
 <caption>Best-selling products, in units after returns.</caption>
 <tbody>
 <tr><th scope="row">Original 6 g</th><td>4,920</td></tr><tr><th scope="row">Salted 6 g</th><td>1,960</td></tr><tr><th scope="row">Spicy 6 g</th><td>1,620</td></tr><tr><th scope="row">Honey 6 g</th><td>1,100</td></tr><tr><th scope="row">Onion 6 g</th><td>660</td></tr>
-<tr class="sum"><th scope="row">All products</th><td>12,306</td></tr>
+<tr class="sum"><th scope="row">All products, after returns</th><td>12,306</td></tr>
 <tr><th scope="row">Units returned</th><td>none recorded</td></tr>
 <tr><th scope="row">Discount</th><td>0.5% of the price before discount</td></tr>
 </tbody>

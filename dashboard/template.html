@@ -52,7 +52,7 @@ main > section { margin-top: 3.5rem; }
 .scroll { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 caption { text-align: left; padding-bottom: .5rem; }
-th, td { padding: .35rem .6rem .35rem 0; border-bottom: 1px solid var(--rule); text-align: right; vertical-align: top; }
+th, td { padding: .35rem .4rem .35rem 0; border-bottom: 1px solid var(--rule); text-align: right; vertical-align: top; }
 th { font-weight: 400; }
 thead th { color: var(--quiet); vertical-align: bottom; }
 th:first-child, .text { text-align: left; }
@@ -84,6 +84,8 @@ code { overflow-wrap: anywhere; }
   header { padding-top: 3.5rem; }
   main > section { margin-top: 5rem; }
   .split { grid-template-columns: 1fr 1fr; }
+  th, td { padding-right: .6rem; }
+  td:last-child, th:last-child { padding-right: 0; }
 }
 </style>
 <noscript><style>.pick { display: none; }</style></noscript>
