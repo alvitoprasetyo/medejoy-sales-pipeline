@@ -75,16 +75,16 @@ class Faker:
         return self._memo[memo]
 
     def name(self, v):
-        return self._unique("name", "", _identity(v), lambda d, _: f"{_pick(STORE_PREFIXES, d[9])} {_word(d, 3)}")
+        return self._unique("name", "", store_key(v), lambda d, _: f"{_pick(STORE_PREFIXES, d[9])} {_word(d, 3)}")
 
     def person(self, v):
-        return self._unique("person", "", _identity(v), lambda d, _: _word(d, 3))
+        return self._unique("person", "", store_key(v), lambda d, _: _word(d, 3))
 
     def company(self, v):
-        return self._unique("company", "", _identity(v), lambda d, _: f"CV. {_word(d, 3)} {_word(d[4:], 2)}")
+        return self._unique("company", "", store_key(v), lambda d, _: f"CV. {_word(d, 3)} {_word(d[4:], 2)}")
 
     def addr(self, v):
-        return self._unique("addr", "", _identity(v), lambda d, _: f"JL {_word(d, 3)} {d[9] % 200 + 1}")
+        return self._unique("addr", "", store_key(v), lambda d, _: f"JL {_word(d, 3)} {d[9] % 200 + 1}")
 
     def code(self, v, scope):
         """Letters become letters, digits become digits, the rest stays."""
@@ -144,7 +144,7 @@ class Faker:
         return number
 
 
-def _identity(v):
+def store_key(v):
     """Same store, same key: ignore case, spacing, phone numbers and trailing marks."""
     text = PHONE.sub(" ", str(v).upper())
     return " ".join(re.sub(r"[()|*]", " ", text).split()).strip(" -.,/") or "-"
@@ -187,12 +187,8 @@ def is_number(v):
 def transform(rows, layout, ctx):
     """Return the fake rows and a count per row kind and per problem."""
     stats, out, width = Counter(), [], len(layout.header)
-    below = max([0, *(r for r, _ in layout.titles)])  # extra title lines under the header, never a data row
-    title_rows = {i: i - head for head in find_headers(layout, rows)
-                  for i in range(head - layout.header_row, min(head + below + 1, len(rows)))
-                  if i <= head or is_blank(rows[i][layout.data_col])}
-    kinds = [("judul", None) if i in title_rows else None for i in range(len(rows))]
-    _classify(rows, layout, ctx, kinds)
+    title_rows = _title_rows(rows, layout)
+    kinds = classify(rows, layout, ctx.principal_match)
     dropped_stores = _pick_stores({key for kind, key in kinds if kind == "data" and key}, ctx)
 
     grand, part = Counter(), Counter()
@@ -228,8 +224,18 @@ def transform(rows, layout, ctx):
     return out, stats
 
 
-def _classify(rows, layout, ctx, kinds):
-    """Fill kinds with (row kind, store key)."""
+def _title_rows(rows, layout):
+    """Return {row number: position relative to its header}."""
+    below = max([0, *(r for r, _ in layout.titles)])  # extra title lines under the header, never a data row
+    return {i: i - head for head in find_headers(layout, rows)
+            for i in range(head - layout.header_row, min(head + below + 1, len(rows)))
+            if i <= head or is_blank(rows[i][layout.data_col])}
+
+
+def classify(rows, layout, principal_match):
+    """Return (row kind, store key) for every raw row."""
+    titles = _title_rows(rows, layout)
+    kinds = [("judul", None) if i in titles else None for i in range(len(rows))]
     fields = {f: c for c, r in layout.roles.items() for f in Layout.fields(r)}
     key_field = "cust" if "cust" in fields else "name"
     key_col, last_key = fields[key_field], None
@@ -247,7 +253,7 @@ def _classify(rows, layout, ctx, kinds):
                 key = last_key
             last_key = key
             other = (layout.principal_col is not None
-                     and clean(ctx.principal_match) not in clean(row[layout.principal_col]))
+                     and clean(principal_match) not in clean(row[layout.principal_col]))
             kinds[i] = ("principal lain" if other else "data", key)
         elif layout.section_col is not None and not is_blank(row[layout.section_col]):
             kinds[i] = ("section", None)
@@ -255,6 +261,7 @@ def _classify(rows, layout, ctx, kinds):
             kinds[i] = ("total", None)
         else:
             kinds[i] = ("tidak dikenal", None)
+    return kinds
 
 
 def _pick_stores(stores, ctx):
@@ -275,7 +282,7 @@ def _title_row(layout, offset, ctx):
     return row
 
 
-def _split(role, v):
+def split_role(role, v):
     """Split a combined cell into its fields, or return None when it has another shape."""
     pieces = re.split(r"{(\w+)}", role)
     names, seps = pieces[1::2], pieces[2::2]
@@ -294,9 +301,9 @@ def _field(role, field, v):
     if is_blank(v):
         return None
     if "{" in role:
-        parts = _split(role, v)
+        parts = split_role(role, v)
         v = parts[field] if parts else v
-    return _identity(v) if field == "name" else clean(v)
+    return store_key(v) if field == "name" else clean(v)
 
 
 def _cell(role, v, ctx, layout, stats):
@@ -304,7 +311,7 @@ def _cell(role, v, ctx, layout, stats):
         return None
     if "{" not in role:
         return _value(role, v, ctx, layout, stats)
-    parts = _split(role, v)
+    parts = split_role(role, v)
     if parts is None:
         stats["pola lain"] += 1
         return _value(_main_field(role), v, ctx, layout, stats)
@@ -483,27 +490,28 @@ OUTPUT_DIRS = ("data/raw", "data/master")
 DROP_RATE = 0.1
 
 
-def _describe(e):
+def describe(e):
     if isinstance(e, PermissionError):
         return "file sedang dibuka, tutup Excel"
     if isinstance(e, FileNotFoundError):
         return "file tidak ada"
     if isinstance(e, LayoutError):
         return str(e)
-    frames = [f for f in traceback.extract_tb(e.__traceback__) if Path(f.filename).parent == Path(__file__).parent]
+    ours = Path(__file__).parents[1]
+    frames = [f for f in traceback.extract_tb(e.__traceback__) if Path(f.filename).parent.parent == ours]
     place = f" di {Path(frames[-1].filename).name} baris {frames[-1].lineno}" if frames else ""
     return type(e).__name__ + place
 
 
 @contextmanager
-def _guard(label):
+def guard(label):
     """Turn any error into a message without its text, which may quote a real cell."""
     try:
         yield
     except RunError:
         raise
     except Exception as e:
-        raise RunError(f"{label}: {_describe(e)}") from None
+        raise RunError(f"{label}: {describe(e)}") from None
 
 
 def _read_job(job):
@@ -511,15 +519,15 @@ def _read_job(job):
     try:
         return read_sheets(path), None
     except Exception as e:
-        return None, f"{label}: {_describe(e)}"
+        return None, f"{label}: {describe(e)}"
 
 
 def _load_private(folder):
-    with _guard("private_words.json"):
+    with guard("private_words.json"):
         private = json.loads((folder / "private_words.json").read_text(encoding="utf-8-sig"))
         private = {"public": []} | private
         private = {k: private[k] for k in ("words", "weights", "counts", "strict", "public")}
-    with _guard("manifest.csv"):
+    with guard("manifest.csv"):
         with (folder / "manifest.csv").open(encoding="utf-8-sig", newline="") as f:
             manifest = [{k: r[k].strip() for k in ("source", "file", "area", "code", "layout", "principal_match")}
                         for r in csv.DictReader(f)]
@@ -564,7 +572,7 @@ def _invoice_dates(rows, layout):
         if isinstance(v, datetime):
             yield v
         else:
-            parts = _split(role, v) if "{" in role else {"date": str(v)}
+            parts = split_role(role, v) if "{" in role else {"date": str(v)}
             parsed = parse_date(parts["date"]) if parts else None
             if parsed:
                 yield parsed[0]
@@ -575,7 +583,7 @@ def _build(private, manifest, tables, key, index):
     faker = Faker(key, index, private)
     dates = []
     for item in manifest:
-        with _guard(item["source"]):
+        with guard(item["source"]):
             dates += _invoice_dates(tables[item["file"]][0][1], LAYOUTS[item["layout"]])
     try:
         shift = pick_shift(key, dates)
@@ -589,7 +597,7 @@ def _build(private, manifest, tables, key, index):
         source, layout = item["source"], LAYOUTS[item["layout"]]
         if clean(item["code"]) not in names:
             raise RunError(f"{source}: code tidak ada di masterdata")
-        with _guard(source):
+        with guard(source):
             distributor = faker.company(names[clean(item["code"])])
             ctx = Context(faker, pick_factor(key, source), shift, distributor, item["principal_match"], DROP_RATE,
                           source, min(dates) + shift)
@@ -602,7 +610,7 @@ def _build(private, manifest, tables, key, index):
                        FAKE_PRINCIPAL if layout.principal_col is not None else ""])
         print(f"{source}{suffix}: " + ", ".join(f"{kind} {n}" for kind, n in stats.items() if n))
     outputs["data/raw/manifest.csv"] = ("csv", public)
-    with _guard("masterdata"):
+    with guard("masterdata"):
         for name, rows in build_master(tables, manifest, faker).items():
             outputs[f"data/master/{name}.xlsx"] = ("xlsx", rows)
     return outputs, faker
@@ -614,7 +622,7 @@ def _write(root, outputs):
     for rel, (kind, rows) in outputs.items():
         path = root / rel
         path.parent.mkdir(parents=True, exist_ok=True)
-        with _guard(path.stem):
+        with guard(path.stem):
             if kind == "tab":
                 write_tab(path, rows)
             elif kind == "csv":
@@ -668,7 +676,7 @@ def _publish(staging, repo):
 def _run(folder, repo, check_same):
     private, manifest, tables = _load_private(folder)
     key = _load_key(folder, create=not check_same)
-    with _guard("collect"):
+    with guard("collect"):
         identities = collect(manifest, tables, private)
         index = Index(identities)
     if not check_same:
@@ -683,12 +691,12 @@ def _run(folder, repo, check_same):
     staging = folder / "_staging"
     _write(staging, outputs)
     if check_same:
-        with _guard("data"):
+        with guard("data"):
             count = _differences(repo, staging)
         shutil.rmtree(staging)
         print(f"{count} sel berbeda" if count else "sama")
         return 1 if count else 0
-    with _guard("scan"):
+    with guard("scan"):
         findings = scan(staging, index) + scan(repo, index, skip=OUTPUT_DIRS)
     report(findings)
     if findings:
@@ -706,7 +714,7 @@ def main(argv=None):
     parser.add_argument("--check-same", action="store_true", help="bandingkan dengan data/ tanpa menggantinya")
     args = parser.parse_args(argv)
     try:
-        with _guard("gagal"):
+        with guard("gagal"):
             return _run(args.private, args.repo, args.check_same)
     except RunError as e:
         print(e)

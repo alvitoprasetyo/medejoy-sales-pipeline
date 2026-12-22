@@ -6,7 +6,7 @@ import pytest
 from conftest import HEADER, KEY, SAMPLE, data_row
 
 from anonymize.anonymize import (
-    build_master, disc, money, pick_factor, pick_shift, shift_date, swap_cities, transform)
+    build_master, classify, disc, money, pick_factor, pick_shift, shift_date, swap_cities, transform)
 from anonymize.layouts import LAYOUTS, Layout, LayoutError, find_headers
 
 
@@ -312,3 +312,12 @@ def test_data_row_without_product_code_is_not_a_total(ctx):
     out, stats = run(ctx, [data_row(0), data_row(1), data_row(9, Kode=None), total], layout)
     assert stats["tidak dikenal"] == 1 and stats["total"] == 1
     assert out[4] == [None] * 12 and out[5][6] == 3
+
+
+def test_classify_covers_every_row():
+    total = [None] * 6 + [2, None, 2000, 220, None, None]
+    other = data_row(2, Principal="PT LAIN")
+    rows = [TITLE, list(HEADER), data_row(0), data_row(1), [" "] * 12, other, total, [None] * 12]
+    kinds = classify(rows, SAMPLE, "principal kita")
+    assert [k for k, _ in kinds] == [
+        "judul", "judul", "data", "data", "kosong", "principal lain", "total", "jarak"]
