@@ -88,7 +88,7 @@ def _kinds(repo):
 
 @pytest.mark.parametrize("value, found", [
     ("DI KOTA UJI", 1), ("DISTRIK UJI", 1), ("KOTA LAIN", 0), (5501234, 1), (5501235, 0),
-    ("KODE99123", 1), ("LATTE", 1), ("48X60 GR", 1), ("0812" + "34567890", 1), (3301012345678901, 1)])
+    ("KODE99123", 1), ("LATTE", 1), ("48X60 GR", 1), ("0812" + "34567890", 1), (33010123 * 10**8 + 45678901, 1)])
 def test_values_in_own_file(clean_repo, value, found):
     write_xlsx(clean_repo / "data" / "raw" / "jateng-D01.xlsx", "Sheet1", [["Tanggal", "Toko"], [None, value]])
     assert bool(_kinds(clean_repo)) == bool(found)
