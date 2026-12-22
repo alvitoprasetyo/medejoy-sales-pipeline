@@ -61,7 +61,7 @@ td:last-child, th:last-child { padding-right: 0; }
 .sum th, .sum td { font-weight: 700; border-bottom: 2px solid var(--ink); }
 .chart-table td:nth-of-type(1), .returns td:nth-of-type(2) { text-align: left; white-space: nowrap; width: 45%; }
 .returns td:nth-of-type(1) { text-align: left; }
-.track { display: inline-block; width: calc(100% - 4rem); min-width: 3rem; height: .8rem; background: var(--track);
+.track { display: inline-block; width: calc(100% - 4rem); min-width: 2rem; height: .8rem; background: var(--track);
   vertical-align: middle; margin-right: .4rem; border-radius: 0 4px 4px 0; }
 .bar { display: block; height: 100%; min-width: 1px; border-radius: 0 4px 4px 0; }
 .bar.sold { background: var(--sold); }
@@ -138,10 +138,10 @@ $reconciliation
 
 <section aria-labelledby="products">
 <h2 id="products">What sells most?</h2>
-<p>$net units after returns: $sold sold, minus $returned returned, plus $bonus given as bonus. Flavors are compared within one pack size, because a 6 g sachet and a 1 kg bag both count as one unit.</p>
+<p>$net units after returns: $sold sold, minus $returned returned, plus $bonus given as bonus. Flavors are compared within one pack size, because a 6&nbsp;g sachet and a 1&nbsp;kg bag both count as one unit. Sold by is the number of distributors, out of $sources, that sold it.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Products by pack size">
 <table class="chart-table">
-<thead><tr><th scope="col">Flavor</th><th scope="col" class="text">Share of the pack size</th><th scope="col">Units after returns</th><th scope="col">Sold by, of $sources</th><th scope="col">Returned</th></tr></thead>
+<thead><tr><th scope="col">Flavor</th><th scope="col" class="text">Share of the pack size</th><th scope="col">Units after returns</th><th scope="col">Sold by</th><th scope="col">Returned</th></tr></thead>
 $products
 </table>
 </div>
@@ -171,6 +171,7 @@ $distributors
 <section aria-labelledby="assumptions">
 <h2 id="assumptions">What these numbers assume</h2>
 <ul class="assumptions">
+<li>Areas keep their Indonesian short names: Jateng is Central Java, Jatim is East Java, Balnus is Bali and Nusa Tenggara.</li>
 <li>Amounts cannot be added up or ranked across distributors, areas or products, so this page never does.</li>
 <li>Some stores were removed and cities were swapped between distributors. Units describe this sample, not a market.</li>
 <li>Dates were moved by a different number of weeks for each distributor, so there is no daily chart. One month of data shows no trend.</li>

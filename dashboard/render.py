@@ -34,6 +34,10 @@ def _row(head, *cells):
     return f'<tr><th scope="row">{head}</th>' + "".join(f"<td>{c}</td>" for c in cells) + "</tr>"
 
 
+def _count(n, one, many):
+    return f"{n:,} {one if n == 1 else many}"
+
+
 def _codes(codes):
     codes = list(codes)
     return " and ".join([", ".join(codes[:-1]), codes[-1]]) if len(codes) > 1 else "".join(codes)
@@ -70,7 +74,8 @@ def _distributor(d):
     notes = "".join(f"<li>{escape(n)}</li>" for n in d["notes"])
     return f"""<section data-source="{d['source']}" aria-labelledby="h-{d['source']}">
 <h3 id="h-{d['source']}">{d['source']}, {escape(d['area'])}</h3>
-<p>{d['rows']:,} rows, {d['customers']:,} customers, {d['salespeople']:,} salespeople.</p>
+<p>{_count(d['rows'], "row", "rows")}, {_count(d['customers'], "customer", "customers")}, \
+{_count(d['salespeople'], "salesperson", "salespeople")}.</p>
 <div class="split">
 <div>
 <table class="ledger">

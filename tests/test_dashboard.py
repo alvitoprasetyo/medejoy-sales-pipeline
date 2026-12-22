@@ -1,12 +1,14 @@
 """The dashboard page: what it says, what it must not say, and the command that writes it."""
 import re
+import shutil
 from pathlib import Path
 
 import pytest
 from test_dashboard_metrics import data, sale
 
 from anonymize.leak_check import PATTERNS
-from dashboard.metrics import distributor, load, quality
+from dashboard.__main__ import main
+from dashboard.metrics import ASSUMED_VAT, NAME_AS_CUSTOMER, distributor, load, quality, units
 from dashboard.render import render
 
 REPO = Path(__file__).resolve().parents[1]
@@ -102,3 +104,60 @@ def test_a_source_that_does_not_match_is_not_shown_as_fine():
 def test_quality_counts_undelivered(repo_data):
     q = quality(repo_data)
     assert (q["undelivered"], q["cancelled"]) == (1128, 15)
+
+
+def test_command_writes_page_without_opening(tmp_path, monkeypatch, capsys, page):
+    opened = []
+    monkeypatch.setattr("webbrowser.open", opened.append)
+    shutil.copytree(REPO / "data" / "output", tmp_path / "data" / "output", ignore=shutil.ignore_patterns("*.xlsx"))
+    (tmp_path / "data" / "raw").mkdir()
+    shutil.copy(REPO / "data" / "raw" / "manifest.csv", tmp_path / "data" / "raw")
+    assert main(["--no-open"], root=tmp_path) == 0
+    target = tmp_path / "docs" / "index.html"
+    assert target.read_bytes() == page.encode("utf-8")
+    assert "index.html" in capsys.readouterr().out and opened == []
+    assert main([], root=tmp_path) == 0
+    assert opened == [target.as_uri()]
+
+
+def test_missing_output_says_what_to_run(tmp_path, capsys):
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "index.html").write_text("old", encoding="utf-8")
+    assert main(["--no-open"], root=tmp_path) == 1
+    assert 'Run "python -m pipeline" first' in capsys.readouterr().out
+    assert (tmp_path / "docs" / "index.html").read_text(encoding="utf-8") == "old"
+
+
+def test_committed_page_is_current(page):
+    """Run "python -m dashboard" after the pipeline or the page changes."""
+    assert (REPO / "docs" / "index.html").read_text(encoding="utf-8") == page
+
+
+def test_one_salesperson_is_singular(sections):
+    assert "1 salesperson." in sections["D01"] and "2 customers," in sections["D01"]
+
+
+@pytest.fixture(scope="module")
+def readme():
+    return (REPO / "README.md").read_text(encoding="utf-8")
+
+
+def test_readme_numbers_match_output(readme, repo_data):
+    q, u = quality(repo_data), units(repo_data.sales)
+    for number in (q["sources"], q["raw_rows"], q["dropped_rows"], q["output_rows"], q["undelivered"], u.net,
+                   len(repo_data.sales.columns) - 1):  # without the source code added by load
+        assert re.search(rf"(?<![\d,]){number:,}(?![\d,])", readme), number
+    assert f"{q['cancelled']} cancelled" in readme
+    assert f"{q['matched']} of {q['sources']}" in readme
+
+
+def test_readme_lists_assumptions(readme):
+    limits = readme.split("## Assumptions and limits")[1]
+    for codes in (ASSUMED_VAT, NAME_AS_CUSTOMER):
+        assert ", ".join(codes[:-1]) + " and " + codes[-1] in limits
+    assert "fictional" in readme.split("##")[0]
+
+
+def test_readme_is_short(readme):
+    main_part = re.sub(r"```.*?```", "", readme.split("## Assumptions and limits")[0], flags=re.S)
+    assert len(main_part.split()) <= 300
