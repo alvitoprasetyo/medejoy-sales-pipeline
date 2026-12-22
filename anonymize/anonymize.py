@@ -1,14 +1,25 @@
 """Turn the private raw files into consistent fake ones."""
+import argparse
+import csv
 import hashlib
 import hmac
+import json
 import re
+import secrets
+import shutil
+import sys
+import traceback
 from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from decimal import Decimal
+from pathlib import Path
 
-from anonymize.layouts import Layout, find_headers
-from anonymize.leak_check import CODE_ROLES, UNITS, clean
+from anonymize.excel_io import read_sheets, write_tab, write_xlsx
+from anonymize.layouts import LAYOUTS, Layout, LayoutError, find_headers
+from anonymize.leak_check import CODE_ROLES, UNITS, Index, clean, collect, report, scan
 
 SYLLABLES = [c + v for c in "BDGJKLMNPRSTW" for v in "AIUEO"]
 LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
@@ -355,26 +366,33 @@ def _decimals(v):
     return max(0, -Decimal(repr(v)).as_tuple().exponent)
 
 
-def shift_date(text, shift, months):
+def parse_date(text):
+    """Return (date, format string), or None when text is not a known date form."""
     text = text.strip()
     if m := re.fullmatch(r"(\d{4})([-/])(\d\d)\2(\d\d)", text):
         year, sep, month, day = m.groups()
-        order = "{y}{s}{m}{s}{d}"
+        form = "{y}{s}{m}{s}{d}"
     elif m := re.fullmatch(r"(\d{1,2})([-/])(\d{1,2})\2(\d{4})", text):
         day, sep, month, year = m.groups()
-        order = "{d}{s}{m}{s}{y}"
+        form = "{d}{s}{m}{s}{y}"
     elif m := re.fullmatch(r"(\d{1,2})([ /-])([A-Za-z]{3,9})\2(\d{4})", text):
         day, sep, month, year = m.groups()
         month = MONTH_NUMBER.get(month[:3].upper(), 0)
-        order = "{d}{s}{name}{s}{y}"
+        form = "{d}{s}{name}{s}{y}"
     else:
         return None
     try:
-        new = datetime(int(year), int(month), int(day)) + shift
+        return datetime(int(year), int(month), int(day)), form.replace("{s}", sep)
     except ValueError:
         return None
-    return order.format(d=f"{new.day:02d}", m=f"{new.month:02d}", y=new.year, s=sep,
-                        name=MONTHS[months][new.month - 1])
+
+
+def shift_date(text, shift, months):
+    parsed = parse_date(text)
+    if parsed is None:
+        return None
+    new = parsed[0] + shift
+    return parsed[1].format(d=f"{new.day:02d}", m=f"{new.month:02d}", y=new.year, name=MONTHS[months][new.month - 1])
 
 
 def pick_shift(key, dates):
@@ -444,3 +462,244 @@ def _product_row(row, known_names, by_type, faker):
         name, code = by_type.get((clean(flavor), clean(grams)), (name, code))
     counts = [v if is_number(v) or v == "-" else None for v in row[11:14]]
     return [code, name, packaging, grams, flavor, *counts]
+
+
+class RunError(Exception):
+    """Safe to print: holds a source code and a kind of problem, never a real value or file name."""
+
+
+MASTER_FILES = ["masterdata_distributor.xlsx", "masterdata_products.xlsx", "unique_nama_barang.xlsx"]
+OUTPUT_DIRS = ("data/raw", "data/master")
+DROP_RATE = 0.1
+
+
+def _describe(e):
+    if isinstance(e, PermissionError):
+        return "file sedang dibuka, tutup Excel"
+    if isinstance(e, FileNotFoundError):
+        return "file tidak ada"
+    if isinstance(e, LayoutError):
+        return str(e)
+    frames = [f for f in traceback.extract_tb(e.__traceback__) if Path(f.filename).parent == Path(__file__).parent]
+    place = f" di {Path(frames[-1].filename).name} baris {frames[-1].lineno}" if frames else ""
+    return type(e).__name__ + place
+
+
+@contextmanager
+def _guard(label):
+    """Turn any error into a message without its text, which may quote a real cell."""
+    try:
+        yield
+    except RunError:
+        raise
+    except Exception as e:
+        raise RunError(f"{label}: {_describe(e)}") from None
+
+
+def _read_job(job):
+    label, path = job
+    try:
+        return read_sheets(path), None
+    except Exception as e:
+        return None, f"{label}: {_describe(e)}"
+
+
+def _load_private(folder):
+    with _guard("private_words.json"):
+        private = json.loads((folder / "private_words.json").read_text(encoding="utf-8-sig"))
+        private = {k: private[k] for k in ("words", "weights", "counts", "strict")}
+    with _guard("manifest.csv"):
+        with (folder / "manifest.csv").open(encoding="utf-8-sig", newline="") as f:
+            manifest = [{k: r[k].strip() for k in ("source", "file", "area", "code", "layout", "principal_match")}
+                        for r in csv.DictReader(f)]
+    for number, item in enumerate(manifest, 2):
+        if not re.fullmatch(r"D\d\d", item["source"]) or not re.fullmatch(r"[a-z]+", item["area"]):
+            raise RunError(f"manifest.csv baris {number}: source atau area salah")
+        if item["layout"] not in LAYOUTS:
+            raise RunError(f"{item['source']}: templat tidak dikenal")
+        if LAYOUTS[item["layout"]].principal_col is not None and not item["principal_match"]:
+            raise RunError(f"{item['source']}: principal_match kosong")
+    jobs = [(i["source"], folder / i["file"]) for i in manifest] + [(name, folder / name) for name in MASTER_FILES]
+    if len(jobs) > 8:  # for a few files, starting processes costs more than it saves
+        with ProcessPoolExecutor(4) as pool:
+            results = list(pool.map(_read_job, jobs))
+    else:
+        results = list(map(_read_job, jobs))
+    problems = [p for _, p in results if p]
+    if problems:
+        raise RunError("\n".join(problems))
+    return private, manifest, {path.name: sheets for (_, path), (sheets, _) in zip(jobs, results)}
+
+
+def _load_key(folder, create):
+    path = folder / "secret.key"
+    if not path.exists():
+        if not create:
+            raise RunError("secret.key belum ada, jalankan tanpa --check-same dulu")
+        path.write_bytes(secrets.token_bytes(32))
+    key = path.read_bytes()
+    if len(key) != 32:
+        raise RunError("secret.key rusak")
+    return key
+
+
+def _invoice_dates(rows, layout):
+    role = layout.roles[layout.date_col]
+    for row in rows:
+        v = row[layout.date_col]
+        if is_blank(v) or is_blank(row[layout.data_col]):
+            continue
+        if isinstance(v, datetime):
+            yield v
+        else:
+            parts = _split(role, v) if "{" in role else {"date": str(v)}
+            parsed = parse_date(parts["date"]) if parts else None
+            if parsed:
+                yield parsed[0]
+
+
+def _build(private, manifest, tables, key, index):
+    """Return ({relative path: (kind of file, rows)}, faker), printing the row counts per source."""
+    faker = Faker(key, index, private)
+    dates = []
+    for item in manifest:
+        with _guard(item["source"]):
+            dates += _invoice_dates(tables[item["file"]][0][1], LAYOUTS[item["layout"]])
+    try:
+        shift = pick_shift(key, dates)
+    except ValueError:
+        raise RunError("tanggal invoice tidak muat dalam satu bulan") from None
+    names = {clean(r[4]): r[1] for r in tables["masterdata_distributor.xlsx"][0][1][1:] if r[4]}
+
+    outputs, public = {}, [["source", "file", "area", "distributor", "layout", "principal_match"]]
+    seen = Counter()
+    for item in manifest:
+        source, layout = item["source"], LAYOUTS[item["layout"]]
+        if clean(item["code"]) not in names:
+            raise RunError(f"{source}: code tidak ada di masterdata")
+        with _guard(source):
+            distributor = faker.company(names[clean(item["code"])])
+            ctx = Context(faker, pick_factor(key, source), shift, distributor, item["principal_match"], DROP_RATE,
+                          source, min(dates) + shift)
+            rows, stats = transform(tables[item["file"]][0][1], layout, ctx)
+        seen[source] += 1
+        suffix = f"-{seen[source]}" if seen[source] > 1 else ""
+        name = f"{item['area']}-{source}{suffix}.{'xls' if layout.out == 'tab' else 'xlsx'}"
+        outputs[f"data/raw/{name}"] = (layout.out, rows)
+        public.append([source, name, item["area"], distributor, item["layout"],
+                       FAKE_PRINCIPAL if layout.principal_col is not None else ""])
+        print(f"{source}{suffix}: " + ", ".join(f"{kind} {n}" for kind, n in stats.items() if n))
+    outputs["data/raw/manifest.csv"] = ("csv", public)
+    with _guard("masterdata"):
+        for name, rows in build_master(tables, manifest, faker).items():
+            outputs[f"data/master/{name}.xlsx"] = ("xlsx", rows)
+    return outputs, faker
+
+
+def _write(root, outputs):
+    if root.exists():
+        shutil.rmtree(root)
+    for rel, (kind, rows) in outputs.items():
+        path = root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with _guard(path.stem):
+            if kind == "tab":
+                write_tab(path, rows)
+            elif kind == "csv":
+                with path.open("w", encoding="utf-8", newline="") as f:
+                    csv.writer(f).writerows(rows)
+            else:
+                write_xlsx(path, "Sheet1", rows)
+
+
+def _differences(old_root, new_root):
+    """Count cells that differ between two output trees."""
+    def load(root):
+        cells = {}
+        for folder in OUTPUT_DIRS:
+            for path in (root / folder).glob("*"):
+                for sheet, rows in read_sheets(path):
+                    cells |= {(folder, path.name, sheet, r, c): v
+                              for r, row in enumerate(rows) for c, v in enumerate(row) if v is not None}
+        return cells
+
+    old, new = load(old_root), load(new_root)
+    return sum(old.get(k) != new.get(k) for k in old.keys() | new.keys())
+
+
+def _publish(staging, repo):
+    """Swap in the new folders; put the old ones back if anything fails."""
+    done = []
+    try:
+        for folder in OUTPUT_DIRS:
+            target = repo / folder
+            new, old = target.with_name(target.name + ".new"), target.with_name(target.name + ".old")
+            for leftover in (new, old):
+                if leftover.exists():
+                    shutil.rmtree(leftover)
+            shutil.copytree(staging / folder, new)
+            if target.exists():
+                target.rename(old)
+            done.append((target, old))
+            new.rename(target)
+    except OSError:
+        for target, old in done:
+            if old.exists():
+                if target.exists():
+                    shutil.rmtree(target)
+                old.rename(target)
+        raise RunError("data/ tidak bisa diganti, tutup file yang sedang dibuka") from None
+    for _, old in done:
+        shutil.rmtree(old, ignore_errors=True)
+
+
+def _run(folder, repo, check_same):
+    private, manifest, tables = _load_private(folder)
+    key = _load_key(folder, create=not check_same)
+    with _guard("collect"):
+        identities = collect(manifest, tables, private)
+        index = Index(identities)
+    if not check_same:
+        (folder / "identities.json").write_text(json.dumps(identities), encoding="utf-8")
+    outputs, faker = _build(private, manifest, tables, key, index)
+    unknown_file = folder / "unknown_words.txt"
+    if faker.unknown:
+        unknown_file.write_text("\n".join(sorted(faker.unknown)) + "\n", encoding="utf-8")
+        raise RunError(f"{len(faker.unknown)} kata atau angka produk belum terdaftar, lihat unknown_words.txt")
+    unknown_file.unlink(missing_ok=True)
+
+    staging = folder / "_staging"
+    _write(staging, outputs)
+    if check_same:
+        with _guard("data"):
+            count = _differences(repo, staging)
+        shutil.rmtree(staging)
+        print(f"{count} sel berbeda" if count else "sama")
+        return 1 if count else 0
+    with _guard("scan"):
+        findings = scan(staging, index) + scan(repo, index, skip=OUTPUT_DIRS)
+    report(findings)
+    if findings:
+        print("data/ tidak diganti")
+        return 1
+    _publish(staging, repo)
+    shutil.rmtree(staging)
+    return 0
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Samarkan data mentah ke data/ di repo publik")
+    parser.add_argument("--private", required=True, type=Path)
+    parser.add_argument("--repo", type=Path, default=Path(__file__).resolve().parents[1])
+    parser.add_argument("--check-same", action="store_true", help="bandingkan dengan data/ tanpa menggantinya")
+    args = parser.parse_args(argv)
+    try:
+        with _guard("gagal"):
+            return _run(args.private, args.repo, args.check_same)
+    except RunError as e:
+        print(e)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

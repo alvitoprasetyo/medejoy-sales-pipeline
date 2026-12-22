@@ -163,4 +163,4 @@ def test_collect_leaves_public_text_alone():
 
 
 def test_collect_keeps_places_per_source():
-    assert _collect()["own"] == {"D01": ["DISTRIK UJI", "KOTA UJI"]}
+    assert _collect()["own"] == {"D01": {"city": "KOTA UJI", "district": "DISTRIK UJI"}}

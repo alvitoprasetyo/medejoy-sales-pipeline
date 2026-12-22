@@ -1,8 +1,16 @@
 """Find real identities in the public repo. Reports locations and kinds, never values."""
+import argparse
+import csv
+import json
+import os
 import re
+import sys
+import zipfile
 from collections import defaultdict
-from pathlib import PurePath
+from pathlib import Path, PurePath
+from typing import NamedTuple
 
+from anonymize.excel_io import read_sheets
 from anonymize.layouts import LAYOUTS, Layout
 
 PATTERNS = {
@@ -66,6 +74,8 @@ class Index:
                 self.codes.add(text)
             elif len(words) > 1:
                 self.phrases[words[:2]].add(words)
+        self.own = {source: {k: tokens(v) for k, v in places.items()}
+                    for source, places in identities.get("own", {}).items()}
         self._cache = {}
 
     def find(self, text, cell):
@@ -115,6 +125,8 @@ def collect(manifest, tables, private, layouts=LAYOUTS):
 
     def add(value, code=False):
         text = clean(value)
+        if text in public_texts:
+            return
         if code:
             if sum(c.isdigit() for c in text) >= 4 or not NUMERIC.fullmatch(text):
                 texts.add(text)
@@ -136,7 +148,8 @@ def collect(manifest, tables, private, layouts=LAYOUTS):
                 bare = re.sub(r"\b(CV|PT|UD|TB)\b|\(.*", " ", clean(record["distributor"]))
                 add(re.sub(r"[.,]", " ", bare))
             if record.get("code"):
-                codes[clean(record["code"])] = sorted(clean(record[t]) for t in ("kota", "sales district") if record[t])
+                codes[clean(record["code"])] = {"city": clean(record["kota"] or ""),
+                                                "district": clean(record["sales district"] or "")}
     for sheet, rows in tables["masterdata_products.xlsx"]:
         for row in rows[1:]:
             for v in row:
@@ -148,7 +161,7 @@ def collect(manifest, tables, private, layouts=LAYOUTS):
                 add(v)
 
     for item in manifest:
-        own[item["source"]] = codes.get(clean(item["code"]), [])
+        own[item["source"]] = codes.get(clean(item["code"]), {})
         stem = PurePath(item["file"]).stem
         texts.update(map(clean, [item["file"], stem, stem.split("-")[-1], item["code"]]))
         layout = layouts[item["layout"]]
@@ -190,3 +203,155 @@ def _add_cell(add, v, kinds):
             add(v, code=True)
         elif not (kinds and kinds <= VALUE_ROLES and NUMERIC.fullmatch(v)):
             add(v)
+
+
+SKIP_DIRS = {".git", ".venv", "__pycache__", ".pytest_cache"}
+XLSX_PARTS = re.compile(r"\[Content_Types\]\.xml|_rels/\.rels|docProps/(app|core)\.xml|xl/(workbook|styles|sharedStrings)\.xml"
+                        r"|xl/_rels/workbook\.xml\.rels|xl/theme/theme1\.xml|xl/worksheets/sheet\d+\.xml")
+AMOUNT = re.compile(r"[\d.,#+%()-]+")
+
+
+class CheckError(Exception):
+    """Safe to print: never holds a real value."""
+
+
+class Finding(NamedTuple):
+    path: str
+    location: str
+    kind: str
+
+
+def scan(root, index, skip=()):
+    """Search every file under root; skip holds relative folders to leave out."""
+    root, findings = Path(root), []
+    layouts = _output_layouts(root)
+    number = 0
+    for folder, dirs, files in os.walk(root):
+        here = Path(folder).relative_to(root)
+        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and (here / d).as_posix() not in skip)
+        for name in sorted(files):
+            number += 1
+            path, rel = Path(folder) / name, here / name
+            label = rel.as_posix()
+            name_kinds = {k for part in rel.parts for text in (part, PurePath(part).stem)
+                          for k in index.find(text, cell=True)}
+            if name_kinds:
+                label = f"file #{number}"
+                findings += [Finding(label, "nama file", k) for k in sorted(name_kinds)]
+            findings += [Finding(label, where, kind)
+                         for where, kind in _scan_file(path, rel, index, layouts.get(name))]
+    return findings
+
+
+def _output_layouts(root):
+    manifest = root / "data" / "raw" / "manifest.csv"
+    if not manifest.exists():
+        return {}
+    with manifest.open(encoding="utf-8", newline="") as f:
+        return {r.get("file"): LAYOUTS.get(r.get("layout")) for r in csv.DictReader(f)}
+
+
+def _scan_file(path, rel, index, layout):
+    blob = path.read_bytes()
+    sources = re.findall(r"D\d\d", rel.name)
+    if blob.startswith(b"PK"):
+        yield from _scan_zip(path, index)
+        for number, (sheet, rows) in enumerate(read_sheets(path), 1):
+            for kind in index.find(sheet, cell=True):
+                yield f"nama sheet {number}", kind
+            yield from _scan_rows(rows, f"sheet {number} ", index, sources, layout)
+    elif b"\0" in blob:
+        yield "isi", "file biner tidak dikenal"
+    elif rel.parts[0] == "data":
+        text = blob.decode("cp1252" if rel.suffix == ".xls" else "utf-8", errors="replace")
+        rows = csv.reader(text.splitlines(), delimiter="\t" if rel.suffix == ".xls" else ",")
+        yield from _scan_rows(rows, "", index, sources, layout)
+    else:
+        text = blob.decode("utf-8", errors="replace")
+        seen = set()
+        for number, line in enumerate(text.splitlines(), 1):
+            for kind in index.find(line, cell=False):
+                seen.add(kind)
+                yield f"baris {number}", kind
+        for kind in set(index.find(text, cell=False)) - seen:
+            yield "beberapa baris", kind
+
+
+def _scan_rows(rows, where, index, file_sources, layout):
+    amounts = {c for c, role in layout.roles.items() if role in VALUE_ROLES - {"word"}} if layout else set()
+    for r, row in enumerate(rows, 1):
+        row_sources = [v for v in row if isinstance(v, str) and v in index.own]
+        for c, v in enumerate(row):
+            if not isinstance(v, (str, int)) or isinstance(v, bool) or v == "":
+                continue
+            text = str(v)
+            if c in amounts and AMOUNT.fullmatch(text):  # an amount may equal a real code by chance
+                kinds = [k for k, p in PATTERNS.items() if p.search(text)]
+            else:
+                kinds = index.find(text, cell=True)
+            words = tokens(text)
+            if any(_contains(words, place) for s in file_sources for place in index.own.get(s, {}).values()) or any(
+                    _contains(words, index.own[s]["city"]) for s in row_sources):
+                kinds = [*kinds, "kota sendiri"]
+            for kind in kinds:
+                yield f"{where}baris {r} kolom {c}", kind
+
+
+def _contains(words, place):
+    return bool(place) and any(words[i:i + len(place)] == place for i in range(len(words) - len(place) + 1))
+
+
+def _scan_zip(path, index):
+    with zipfile.ZipFile(path) as z:
+        for number, name in enumerate(z.namelist(), 1):
+            if not XLSX_PARTS.fullmatch(name):
+                yield f"bagian {number}", "bagian xlsx tidak dikenal"
+                continue
+            if name.endswith(("styles.xml", "theme1.xml", "sharedStrings.xml")):
+                continue
+            xml = re.sub(r"<sheetData>.*</sheetData>", "", z.read(name).decode("utf-8", errors="replace"), flags=re.S)
+            for text in re.findall(r">([^<>]+)<|=\"([^\"]*)\"", xml):
+                for kind in index.find("".join(text), cell=name.startswith("docProps")):
+                    yield PurePath(name).name, kind
+
+
+def load_index(private_dir):
+    """Read identities.json, refusing one that is older than the files it was built from."""
+    path = Path(private_dir) / "identities.json"
+    if not path.exists():
+        raise CheckError("identities.json belum ada, jalankan anonymize dulu")
+    inputs = [p for p in Path(private_dir).iterdir()
+              if p.suffix in (".xls", ".xlsx") and not p.name.startswith("~$")
+              or p.name in ("manifest.csv", "private_words.json")]
+    if any(p.stat().st_mtime > path.stat().st_mtime for p in inputs):
+        raise CheckError("identities.json lebih lama dari file mentah, jalankan anonymize dulu")
+    return Index(json.loads(path.read_text(encoding="utf-8")))
+
+
+def report(findings, limit=50):
+    for f in findings[:limit]:
+        print(f"  {f.path}: {f.location}: {f.kind}")
+    if len(findings) > limit:
+        print(f"  ... dan {len(findings) - limit} lagi")
+    print(f"{len(findings)} temuan")
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Cari identitas asli di repo publik")
+    parser.add_argument("--private", required=True, type=Path)
+    parser.add_argument("--repo", type=Path, default=Path(__file__).resolve().parents[1])
+    args = parser.parse_args(argv)
+    try:
+        findings = scan(args.repo, load_index(args.private))
+    except CheckError as e:
+        print(e)
+        return 1
+    except Exception as e:  # the message could hold a real value
+        print(f"gagal: {type(e).__name__}")
+        return 1
+    report(findings)
+    return 1 if findings else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
