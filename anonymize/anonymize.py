@@ -527,7 +527,8 @@ def _load_private(folder):
             raise RunError(f"{item['source']}: templat tidak dikenal")
         if LAYOUTS[item["layout"]].principal_col is not None and not item["principal_match"]:
             raise RunError(f"{item['source']}: principal_match kosong")
-    jobs = [(i["source"], folder / i["file"]) for i in manifest] + [(name, folder / name) for name in MASTER_FILES]
+    jobs = [(i["source"], folder / "mentah" / i["file"].split("-")[0] / i["file"]) for i in manifest]
+    jobs += [(name, folder / name) for name in MASTER_FILES]
     if len(jobs) > 8:  # for a few files, starting processes costs more than it saves
         with ProcessPoolExecutor(4) as pool:
             results = list(pool.map(_read_job, jobs))

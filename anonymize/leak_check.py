@@ -326,7 +326,7 @@ def load_index(private_dir):
     path = Path(private_dir) / "identities.json"
     if not path.exists():
         raise CheckError("identities.json belum ada, jalankan anonymize dulu")
-    inputs = [p for p in Path(private_dir).iterdir()
+    inputs = [p for p in [*Path(private_dir).iterdir(), *Path(private_dir, "mentah").rglob("*")]
               if p.suffix in (".xls", ".xlsx") and not p.name.startswith("~$")
               or p.name in ("manifest.csv", "private_words.json")]
     if any(p.stat().st_mtime > path.stat().st_mtime for p in inputs):

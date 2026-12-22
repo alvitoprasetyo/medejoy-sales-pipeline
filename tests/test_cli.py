@@ -68,7 +68,8 @@ def test_check_same_counts_differences_and_changes_nothing(private, repo, capsys
 
 
 def test_second_file_of_one_source(private, repo):
-    (private / "jateng-2-aaa.xlsx").write_bytes((private / "jateng-1-aaa.xlsx").read_bytes())
+    raw = private / "mentah" / "jateng"
+    (raw / "jateng-2-aaa.xlsx").write_bytes((raw / "jateng-1-aaa.xlsx").read_bytes())
     with (private / "manifest.csv").open("a", encoding="utf8") as f:
         f.write("D01,jateng-2-aaa.xlsx,jateng,aaa,L20,\n")
     assert run(private, repo) == 0
@@ -91,11 +92,11 @@ def _break(private, monkeypatch, how):
     elif how == "header":
         head = list(LAYOUTS["L20"].header)
         head[3] = "RAHASIA"
-        write_xlsx(private / "jateng-1-bbb.xlsx", "Sheet1", [head])
+        write_xlsx(private / "mentah" / "jateng" / "jateng-1-bbb.xlsx", "Sheet1", [head])
     elif how == "words":
         (private / "private_words.json").write_text('{"RAHASIA": ')
     elif how == "missing":
-        (private / "jateng-1-bbb.xlsx").unlink()
+        (private / "mentah" / "jateng" / "jateng-1-bbb.xlsx").unlink()
 
 
 @pytest.mark.parametrize("how, message", [

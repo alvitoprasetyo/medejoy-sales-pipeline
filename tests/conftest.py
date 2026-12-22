@@ -61,11 +61,12 @@ def _l20_row(i, source):
 def private(tmp_path):
     """A complete private folder with three small made-up sources."""
     folder = tmp_path / "private"
-    folder.mkdir()
+    raw = folder / "mentah" / "jateng"
+    raw.mkdir(parents=True)
     head = list(LAYOUTS["L20"].header)
-    write_xlsx(folder / "jateng-1-aaa.xlsx", "Data AAA", [head] + [_l20_row(i, "A") for i in range(40)])
-    write_xlsx(folder / "jateng-1-bbb.xlsx", "Sheet1", [head] + [_l20_row(i, "B") for i in range(40)])
-    write_tab(folder / "jateng-1-ccc.xls", [
+    write_xlsx(raw / "jateng-1-aaa.xlsx", "Data AAA", [head] + [_l20_row(i, "A") for i in range(40)])
+    write_xlsx(raw / "jateng-1-bbb.xlsx", "Sheet1", [head] + [_l20_row(i, "B") for i in range(40)])
+    write_tab(raw / "jateng-1-ccc.xls", [
         [f"{1 + i % 28:02d}-09-2020", f"C{i % 3:05d}", STORES[i % 3], f"JL. CONTOH ASLI NO.{i}", "KOTA C", None,
          f"{i:07d}/N/09/2020/C", "MRK60C", "MEREKX CLT 60GR (6X10)/48 PCS", "PT PRINCIPAL ASLI", "PCS", "2.00",
          "15000.00", "0.0000", None, "30000.00", "3300.00", "33300.00", "SALES LAIN"] for i in range(30)])

@@ -126,8 +126,10 @@ def test_git_and_venv_are_skipped(clean_repo):
     assert check(clean_repo) == 0
 
 
-def test_refuses_old_identities(clean_repo, capsys):
-    raw = clean_repo.parent / "private" / "baru.xlsx"
+@pytest.mark.parametrize("place", ["baru.xlsx", "mentah/jateng/baru.xlsx"])
+def test_refuses_old_identities(clean_repo, capsys, place):
+    raw = clean_repo.parent / "private" / place
+    raw.parent.mkdir(parents=True, exist_ok=True)
     raw.write_bytes(b"x")
     os.utime(raw, (4e9, 4e9))
     assert check(clean_repo) == 1
