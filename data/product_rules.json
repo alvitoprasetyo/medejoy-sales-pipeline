@@ -1,0 +1,16 @@
+{
+  "price_marks": ["(?:HET|@|RP\\.?)\\s*\\d{4}(?!\\d)"],
+  "flavors": {
+    "ORIGINAL": ["ORIGINAL", "ORI"],
+    "SALTED": ["SALTED", "SALTY", "SLTED", "SLTD", "S TED"],
+    "SPICY": ["SPICY"],
+    "HONEY": ["HONEY", "HONNEY", "HNEY", "HNY"],
+    "ONION": ["ONION", "ONIN"],
+    "CHEESE": ["CHEESE"],
+    "ROASTED": ["ROASTED", "ROASTEDD", "ROASTT", "ROAST", "ROASTD", "RSTED", "ROAS TED"]
+  },
+  "weights": {"6": [5, 6, 7], "12": [12], "24": [24], "54": [54, 56], "100": [100, 105, 110], "250": [250], "1000": [1000]},
+  "patterns": [["10\\s*X\\s*20", 6], ["6\\s*X\\s*(?:20|10)", 12], ["6\\s*X\\s*6", 24]],
+  "default_flavor": {"250": "ORIGINAL"},
+  "deduction_word": "POTONGAN"
+}

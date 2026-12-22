@@ -20,7 +20,7 @@ Value = namedtuple("Value", "column with_vat")
 
 # raw column that must add up to the result, for the reconciliation
 SOURCE_VALUE = {
-    "L01": Value(24, True), "L02": Value(41, True), "L03": Value(16, True), "L04": Value(12, True),
+    "L01": Value(24, True), "L02": Value(39, False), "L03": Value(16, True), "L04": Value(12, True),
     "L05": Value(54, False), "L06": Value(17, True), "L07": Value(19, True), "L08": Value(18, True),
     "L09": Value(8, True), "L10": Value(6, True), "L11": Value(9, True), "L12": Value(10, True),
     "L13": Value(39, True), "L14": Value(38, False), "L15": Value(43, True), "L16": Value(24, True),
