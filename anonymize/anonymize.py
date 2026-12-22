@@ -51,7 +51,7 @@ class Faker:
         self.counts = set(map(int, private["counts"]))
         self.unknown = set()
         self._memo, self._used = {}, set()
-        words = sorted(self.words, key=len, reverse=True)
+        words = sorted((w for w in self.words if not w.isdigit()), key=len, reverse=True)
         known = "|".join(r"\s+".join(map(re.escape, w.split())) for w in words)
         self._token = re.compile(
             (rf"(?<![^\W\d_])(?P<known>{known})(?:(?=X\d)|(?![^\W\d_]))|" if known else "")
@@ -127,6 +127,8 @@ class Faker:
 
     def _number(self, m, text, unknown):
         number = m[0]
+        if number in self.words:
+            return number if self.words[number] == "=" else self.words[number]
         if number.isdigit():
             n = int(number)
             unit = re.match(r"\s*(KG|GRAM|GRM|GR|G)(?![A-WYZ])", text[m.end():], re.I)

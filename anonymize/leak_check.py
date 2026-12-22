@@ -121,7 +121,7 @@ def collect(manifest, tables, private, layouts=LAYOUTS):
     public_words = {t for w, v in words.items() if v == "=" for t in tokens(w)} | {"X", *UNITS, *MONTHS}
     public_texts = {clean(t) for layout in layouts.values()
                     for t in [*filter(None, layout.header), *layout.titles.values(), layout.sheet]}
-    texts, places, own = set(), set(), {}
+    texts, places, own, seen = set(), set(), {}, set()
 
     def add(value, code=False):
         text = clean(value)
@@ -172,7 +172,9 @@ def collect(manifest, tables, private, layouts=LAYOUTS):
             kinds = {c: set(Layout.fields(r)) for c, r in roles.items()}
             for row in rows:
                 for col, v in enumerate(row):
-                    if v is not None:
+                    key = (item["file"], number, col, type(v), v)
+                    if v is not None and key not in seen:  # most cells repeat, and this is the slow part
+                        seen.add(key)
                         _add_cell(add, v, kinds.get(col, set()))
 
     return {"texts": sorted(texts - places), "strict": sorted(map(clean, private["strict"])), "own": own,

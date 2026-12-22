@@ -1,5 +1,6 @@
 import csv
 import json
+import re
 
 import pytest
 
@@ -24,7 +25,7 @@ def test_full_run(private, repo, capsys):
     got = cells(repo)
     assert set(got) == {"data/raw/jateng-D01.xlsx", "data/raw/jateng-D02.xlsx", "data/raw/jateng-D03.xls",
                         "data/raw/manifest.csv", "data/master/distributor.xlsx", "data/master/products-jateng.xlsx"}
-    assert "UJI" not in str(got).upper() and "ASLI" not in str(got).upper() and "MEREKX" not in str(got).upper()
+    assert not re.search(r"\b(UJI|ASLI|MEREKX|CONTOH)\b", str(got).upper())  # whole words: a fake name may hold "UJI"
     assert len(got["data/raw/jateng-D01.xlsx"][0][1]) == 41
     assert leak_check.main(["--private", str(private), "--repo", str(repo)]) == 0
 

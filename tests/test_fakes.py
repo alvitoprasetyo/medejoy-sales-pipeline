@@ -164,3 +164,11 @@ def test_collect_leaves_public_text_alone():
 
 def test_collect_keeps_places_per_source():
     assert _collect()["own"] == {"D01": {"city": "KOTA UJI", "district": "DISTRIK UJI"}}
+
+
+def test_numbers_can_be_reviewed_like_words():
+    words = {**PRIVATE["words"], "2500": "3000", "77": "="}
+    faker = Faker(KEY, Index({}), {**PRIVATE, "words": words})
+    assert faker.product("KEJU @2500 77") == "KEJU @3000 77"
+    with pytest.raises(UnknownWord):
+        faker.product("KEJU 25001")
