@@ -177,3 +177,19 @@ def test_last_total_line_is_the_grand_total(tmp_path):
     result = process.run_source(Item("D01", "jateng", path, "L17", "", "D01"),
                                 cli.Matcher(data.rules, data.products), data.distributors)
     assert result.total == 200 and check([result]).ok
+
+
+def test_every_broken_source_is_named_in_one_run(tmp_path, capsys):
+    root = folder(tmp_path, [line(1), line(2, c9="X"), line(3, c9="Y"), line(4, c5="Z")])
+    raw = root / "raw"
+    write_xlsx(raw / "b.xlsx", "Sheet1", [["salah"]])
+    write_xlsx(raw / "c.xlsx", "Sheet1", [HEAD, line(1)])
+    with (raw / "manifest.csv").open("a", encoding="utf8") as f:
+        f.write("D02,b.xlsx,jateng,CV. A,L11,KITA\nD03,c.xlsx,jateng,CV. A,L11,KITA\n")
+    write_xlsx(root / "master" / "distributor.xlsx", "Sheet1", [
+        ["area", "distributor", "kota", "sales district", "code"], *[["X", "CV. A", "K", "S", f"D0{n}"] for n in (1, 2, 3)]])
+    assert cli.main(["--data", str(root)]) == 1
+    screen = capsys.readouterr().out
+    assert "D01 baris 3 kolom 9: bukan angka (dan 2 baris lain)" in screen
+    assert "D02: judul kolom 0 tidak cocok" in screen and "D03: mentah 2, hasil 1, dibuang 1, cocok" in screen
+    assert not (root / "output").exists()

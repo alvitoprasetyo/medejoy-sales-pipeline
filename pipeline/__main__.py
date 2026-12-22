@@ -12,7 +12,7 @@ from anonymize.anonymize import RunError, guard
 from anonymize.excel_io import write_xlsx
 from pipeline.check import check
 from pipeline.enrich import COLUMNS, Matcher
-from pipeline.process import run_source  # not defined here: worker processes cannot import __main__
+from pipeline.process import try_source  # not defined here: worker processes cannot import __main__
 from pipeline.read import load_folder
 
 REPO = Path(__file__).resolve().parents[1]
@@ -70,14 +70,19 @@ def _run(root):
     if folder.private and output.resolve().is_relative_to(REPO.resolve()):
         raise RunError("data privat tidak boleh diolah di dalam repo publik")
     matcher = Matcher(folder.rules, folder.products)
-    job = partial(run_source, matcher=matcher, distributors=folder.distributors)
+    job = partial(try_source, matcher=matcher, distributors=folder.distributors)
     pool = ProcessPoolExecutor(4) if len(folder.items) > 4 else None  # not worth it for a few files
     try:
         results = list((pool.map if pool else map)(job, folder.items))
+        broken = [r for r in results if isinstance(r, RunError)]
+        results = [r for r in results if not isinstance(r, RunError)]
         report = check(results)
         if matcher.conflicts:
             print(f"kode produk dipakai lebih dari satu produk: {len(matcher.conflicts)}")
         _print_report(results, report)
+        if broken:
+            print(*broken, "Ada sumber yang gagal dibaca, hasil lama tidak diganti.", sep="\n")
+            return 1
         if staging.exists():
             shutil.rmtree(staging)
         staging.mkdir()

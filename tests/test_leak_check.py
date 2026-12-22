@@ -151,3 +151,13 @@ def test_pipeline_amounts_may_equal_a_code_but_other_columns_may_not(tmp_path):
     (out / "sales-all.csv").write_text("customer_number,dpp\n516500,1\n", encoding="utf8")
     write_xlsx(out / "sales-jateng.xlsx", "Sheet1", [["customer_number", "dpp"], [516500, 1]])
     assert {f.location for f in scan(tmp_path, index)} == {"baris 2 kolom 0", "sheet 1 baris 2 kolom 0"}
+
+
+def test_decimal_amount_is_not_a_phone_number(tmp_path):
+    out = tmp_path / "data" / "output"
+    out.mkdir(parents=True)
+    path = out / "sales-all.csv"
+    path.write_text("customer_number,dpp\nC1,628998.2899\nC1,-628998.2899\n", encoding="utf8")
+    assert scan(tmp_path, Index({})) == []
+    path.write_text("customer_number,dpp\n628998.2899,1\nC1,6281234567890\nC1,0812.34567890\n", encoding="utf8")
+    assert len(scan(tmp_path, Index({}))) == 3

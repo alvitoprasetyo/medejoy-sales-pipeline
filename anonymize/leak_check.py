@@ -219,6 +219,7 @@ SKIP_DIRS = {".git", ".venv", "__pycache__", ".pytest_cache"}
 XLSX_PARTS = re.compile(r"\[Content_Types\]\.xml|_rels/\.rels|docProps/(app|core)\.xml|xl/(workbook|styles|sharedStrings)\.xml"
                         r"|xl/_rels/workbook\.xml\.rels|xl/theme/theme1\.xml|xl/worksheets/sheet\d+\.xml")
 AMOUNT = re.compile(r"[\d.,#+%()-]+")
+DECIMAL = re.compile(r"-?(?:0|[1-9]\d*)\.\d{1,8}")
 # number columns of the files the pipeline writes to data/output
 OUTPUT_AMOUNTS = set("""year month weight_gram qty qty_pcs unit_price discount dpp vat net_price raw_rows output_rows
     dropped_rows raw_value output_value dropped_value difference row value first_row rows""".split())
@@ -301,7 +302,9 @@ def _scan_rows(rows, where, index, file_sources, layout, output):
             if not isinstance(v, (str, int)) or isinstance(v, bool) or v == "":
                 continue
             text = str(v)
-            if c in amounts and AMOUNT.fullmatch(text):  # an amount may equal a real code by chance
+            if output and c in amounts and DECIMAL.fullmatch(text):  # calculated, 628998.2899 is no phone number
+                kinds = []
+            elif c in amounts and AMOUNT.fullmatch(text):  # an amount may equal a real code by chance
                 kinds = [k for k, p in PATTERNS.items() if p.search(text)]
             else:
                 kinds = index.find(text, cell=True)
