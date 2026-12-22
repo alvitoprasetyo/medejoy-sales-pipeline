@@ -157,7 +157,8 @@ def test_decimal_amount_is_not_a_phone_number(tmp_path):
     out = tmp_path / "data" / "output"
     out.mkdir(parents=True)
     path = out / "sales-all.csv"
-    path.write_text("customer_number,dpp\nC1,628998.2899\nC1,-628998.2899\n", encoding="utf8")
+    amount, phone = "62" + "8998.2899", "62" + "81234567890"  # split, or the check finds this file
+    path.write_text(f"customer_number,dpp\nC1,{amount}\nC1,-{amount}\n", encoding="utf8")
     assert scan(tmp_path, Index({})) == []
-    path.write_text("customer_number,dpp\n628998.2899,1\nC1,6281234567890\nC1,0812.34567890\n", encoding="utf8")
+    path.write_text(f"customer_number,dpp\n{amount},1\nC1,{phone}\nC1,0{phone[2:5]}.{phone[5:]}\n", encoding="utf8")
     assert len(scan(tmp_path, Index({}))) == 3

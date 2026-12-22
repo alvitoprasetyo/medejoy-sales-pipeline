@@ -67,8 +67,6 @@ def _print_report(results, report):
 def _run(root):
     folder = load_folder(root)
     output, staging = root / "output", root / ".output.new"
-    if folder.private and output.resolve().is_relative_to(REPO.resolve()):
-        raise RunError("data privat tidak boleh diolah di dalam repo publik")
     matcher = Matcher(folder.rules, folder.products)
     job = partial(try_source, matcher=matcher, distributors=folder.distributors)
     pool = ProcessPoolExecutor(4) if len(folder.items) > 4 else None  # not worth it for a few files

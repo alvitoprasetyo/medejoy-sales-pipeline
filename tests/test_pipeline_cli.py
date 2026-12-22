@@ -89,21 +89,6 @@ def test_two_runs_are_identical(tmp_path):
     assert results[0] == results[1]
 
 
-def test_same_result_from_private_folder(tmp_path, private):
-    root = folder(tmp_path, [line(1), line(2)])
-    shutil.copy(root / "product_rules.json", private)
-    write_xlsx(private / "mentah" / "jateng" / "jateng-1-aaa.xlsx", "Data AAA", [HEAD, line(1), line(2)])
-    (private / "manifest.csv").write_text(
-        "source,file,area,code,layout,principal_match\nD01,jateng-1-aaa.xlsx,jateng,aaa,L11,KITA\n", encoding="utf8")
-    before = {p for p in private.rglob("*")}
-    assert cli.main(["--data", str(private)]) == cli.main(["--data", str(root)]) == 0
-    keep = [c for c in COLUMNS if c not in ("distributor", "city", "sales_district")
-            and not c.startswith(("product", "packaging", "weight", "flavor"))]
-    a, b = (table(r / "output" / "sales-all.csv") for r in (private, root))
-    assert [[r[c] for c in keep] for r in a] == [[r[c] for c in keep] for r in b]
-    assert all("output" in p.parts for p in set(private.rglob("*")) - before)
-
-
 def test_failed_check_keeps_old_sales_files(tmp_path, monkeypatch, capsys):
     root = folder(tmp_path, [line(1)])
     assert cli.main(["--data", str(root)]) == 0
@@ -129,13 +114,6 @@ def test_locked_output_message(tmp_path, monkeypatch, capsys):
 
 def _refuse(self, target):
     raise PermissionError
-
-
-def test_private_input_cannot_write_into_repo(private, monkeypatch, capsys):
-    shutil.copy(REPO / "data" / "product_rules.json", private)
-    monkeypatch.setattr(cli, "REPO", private.parent)
-    assert cli.main(["--data", str(private)]) == 1
-    assert "di dalam repo publik" in capsys.readouterr().out and not (private / "output").exists()
 
 
 @pytest.mark.parametrize("change", [
@@ -174,7 +152,7 @@ def test_last_total_line_is_the_grand_total(tmp_path):
     write_xlsx(path, "S", [[None]] * lay.header_row + [
         list(lay.header), sale(1), cut(c13=1, c21=100), sale(2), cut(c13=1, c21=100), cut(c13=2, c21=200)])
     data = cli.load_folder(folder(tmp_path, [line(1)]))
-    result = process.run_source(Item("D01", "jateng", path, "L17", "", "D01"),
+    result = process.run_source(Item("D01", "jateng", path, "L17", ""),
                                 cli.Matcher(data.rules, data.products), data.distributors)
     assert result.total == 200 and check([result]).ok
 

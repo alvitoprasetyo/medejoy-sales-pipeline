@@ -12,7 +12,7 @@ RULES = {"price_marks": [], "flavors": {}, "weights": {}, "patterns": [], "defau
 
 
 def item(path, layout, match=""):
-    return Item("D05", "jateng", path, layout, match, "D05")
+    return Item("D05", "jateng", path, layout, match)
 
 
 def sheet(tmp_path, layout, rows, above=None):
@@ -42,19 +42,20 @@ def make_public(folder):
     return folder
 
 
-def test_public_and_private_folder_give_same_shape(tmp_path, private):
-    (private / "product_rules.json").write_text(json.dumps(RULES), encoding="utf8")
-    public, secret = load_folder(make_public(tmp_path / "data")), load_folder(private)
-    assert (public.private, secret.private) == (False, True)
-    assert [i.source for i in secret.items] == ["D01", "D02", "D03"] and all(i.path.exists() for i in secret.items)
-    assert public.distributors["D01"] == {"distributor": "CV. A", "city": "KOTA A", "sales_district": "DISTRIK A"}
-    assert secret.distributors[secret.items[0].code]["city"] == "KOTA a"
-    assert secret.products == public.products  # price columns of the private file are not loaded
+def test_load_folder(tmp_path):
+    folder = load_folder(make_public(tmp_path / "data"))
+    assert [i.source for i in folder.items] == ["D01"]
+    assert folder.distributors["D01"] == {"distributor": "CV. A", "city": "KOTA A", "sales_district": "DISTRIK A"}
+    assert [r["product_id"] for r in folder.products["jateng"]] == ["MRK-60"]
 
 
-def test_missing_rules_file_is_named(private):
-    with pytest.raises(RunError, match="product_rules.json: file tidak ada"):
-        load_folder(private)
+@pytest.mark.parametrize("name, message", [
+    ("product_rules.json", "product_rules.json: file tidak ada"), ("raw/manifest.csv", "manifest.csv: file tidak ada")])
+def test_missing_file_is_named(tmp_path, name, message):
+    root = make_public(tmp_path / "data")
+    (root / name).unlink()
+    with pytest.raises(RunError, match=message):
+        load_folder(root)
 
 
 def test_missing_file_names_source_only(tmp_path):

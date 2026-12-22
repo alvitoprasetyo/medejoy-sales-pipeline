@@ -45,7 +45,7 @@ def record(**change):
 
 
 def run(**change):
-    item = Item("D05", "jateng", None, "L11", "", "D05")
+    item = Item("D05", "jateng", None, "L11", "")
     out, issues = enrich(record(**change), item, MATCHER, SHOP)
     assert list(out) == COLUMNS and len(COLUMNS) == 23
     assert (out["qty"] * (out["unit_price"] or 0) - out["discount"]) == pytest.approx(out["dpp"], abs=.01)

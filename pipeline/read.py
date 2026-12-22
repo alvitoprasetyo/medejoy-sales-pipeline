@@ -9,8 +9,6 @@ from anonymize.excel_io import read_sheets
 from anonymize.layouts import LAYOUTS
 from anonymize.leak_check import clean
 
-PRODUCT_FIELDS = ("product_id", "product_name", "packaging", "gramasi", "varian", "pcs_per_crt", "pcs_per_pack")
-
 
 @dataclass(frozen=True)
 class Item:
@@ -19,16 +17,14 @@ class Item:
     path: Path
     layout: str
     principal_match: str
-    code: str  # key in the distributor table
 
 
 @dataclass(frozen=True)
 class Folder:
     items: list
-    distributors: dict  # code -> distributor, city, sales_district
+    distributors: dict  # source -> distributor, city, sales_district
     products: dict  # area -> product rows
     rules: dict
-    private: bool
 
 
 @dataclass(frozen=True)
@@ -53,15 +49,13 @@ class Source:
 
 
 def load_folder(root):
-    """Read a public folder (raw/, master/) or the private one (manifest.csv, mentah/, masterdata_*)."""
+    """Read raw/, master/ and product_rules.json."""
     root = Path(root)
-    private = not (root / "raw" / "manifest.csv").exists()
     with guard("manifest.csv"):
-        with (root / ("" if private else "raw") / "manifest.csv").open(encoding="utf-8-sig", newline="") as f:
+        with (root / "raw" / "manifest.csv").open(encoding="utf-8-sig", newline="") as f:
             manifest = [{k: v.strip() for k, v in r.items()} for r in csv.DictReader(f)]
-        items = [Item(r["source"], r["area"],
-                      root / ("mentah/" + r["file"].split("-")[0] if private else "raw") / r["file"],
-                      r["layout"], r["principal_match"], clean(r["code" if private else "source"])) for r in manifest]
+        items = [Item(r["source"], r["area"], root / "raw" / r["file"], r["layout"], r["principal_match"])
+                 for r in manifest]
     for item in items:
         if item.layout not in LAYOUTS:
             raise RunError(f"{item.source}: templat tidak dikenal")
@@ -70,21 +64,17 @@ def load_folder(root):
     with guard("product_rules.json"):
         rules = json.loads((root / "product_rules.json").read_text(encoding="utf-8-sig"))
     with guard("masterdata distributor"):
-        table = _records(read_sheets(root / ("masterdata_distributor.xlsx" if private else "master/distributor.xlsx"))[0][1])
+        table = _records(read_sheets(root / "master" / "distributor.xlsx")[0][1])
         distributors = {clean(r["code"]): {"distributor": r["distributor"], "city": r["kota"],
                                            "sales_district": r["sales district"]} for r in table if r["code"]}
     with guard("masterdata produk"):
-        if private:
-            sheets = [(name.strip().lower(), rows) for name, rows in read_sheets(root / "masterdata_products.xlsx")]
-        else:
-            sheets = [(p.stem.removeprefix("products-"), read_sheets(p)[0][1])
-                      for p in sorted((root / "master").glob("products-*.xlsx"))]
-        products = {area: [{k: r[k] for k in PRODUCT_FIELDS} for r in _records(rows) if not is_blank(r["product_name"])]
-                    for area, rows in sorted(sheets)}
+        products = {p.stem.removeprefix("products-"): [r for r in _records(read_sheets(p)[0][1])
+                                                       if not is_blank(r["product_name"])]
+                    for p in sorted((root / "master").glob("products-*.xlsx"))}
     for item in items:
-        if item.code not in distributors:
+        if item.source not in distributors:
             raise RunError(f"{item.source}: tidak ada di masterdata distributor")
-    return Folder(items, distributors, products, rules, private)
+    return Folder(items, distributors, products, rules)
 
 
 def _records(rows):
@@ -98,7 +88,7 @@ def read_source(item):
         width = len(layout.header)  # Excel leaves out empty columns at the right edge
         rows = [[*r, *[None] * (width - len(r))] for r in read_sheets(item.path)[0][1]]
         data, dropped, above = [], [], {}
-        # a unit column holding money marks the second column order; the marker column is blank in the public data
+        # a unit column holding money marks the second column order; the marker column is blank in this data
         alt_cols = [c for c, r in layout.alt[1].items() if (layout.roles.get(c), r) == ("word", "money")] if layout.alt else []
         for number, (cells, (kind, _)) in enumerate(zip(rows, classify(rows, layout, item.principal_match)), 1):
             if kind != "data":

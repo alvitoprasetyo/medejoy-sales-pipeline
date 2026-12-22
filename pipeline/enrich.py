@@ -104,7 +104,7 @@ def enrich(rec, item, matcher, distributors):
         kind = "I"
     else:
         kind = "R" if qty < 0 or dpp < 0 else "B" if dpp == 0 else "I"
-    shop = distributors[item.code]
+    shop = distributors[item.source]
     values = [item.area.capitalize(), shop["distributor"], rec["customer_number"], shop["city"], shop["sales_district"],
               rec["salesman_name"], rec["date"], rec["date"].year, rec["date"].month, product.code, product.name,
               product.packaging, product.weight_gram, product.flavor, _tidy(qty), uom, _tidy(qty_pcs), _tidy(unit_price),

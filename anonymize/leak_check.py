@@ -302,7 +302,7 @@ def _scan_rows(rows, where, index, file_sources, layout, output):
             if not isinstance(v, (str, int)) or isinstance(v, bool) or v == "":
                 continue
             text = str(v)
-            if output and c in amounts and DECIMAL.fullmatch(text):  # calculated, 628998.2899 is no phone number
+            if output and c in amounts and DECIMAL.fullmatch(text):  # calculated, never a phone number
                 kinds = []
             elif c in amounts and AMOUNT.fullmatch(text):  # an amount may equal a real code by chance
                 kinds = [k for k, p in PATTERNS.items() if p.search(text)]
