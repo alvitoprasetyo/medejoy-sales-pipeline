@@ -171,4 +171,4 @@ def test_numbers_can_be_reviewed_like_words():
     faker = Faker(KEY, Index({}), {**PRIVATE, "words": words})
     assert faker.product("KEJU @2500 77") == "KEJU @3000 77"
     with pytest.raises(UnknownWord):
-        faker.product("KEJU 25001")
+        faker.product("KEJU 250048")  # not 2500 followed by 48
