@@ -184,7 +184,9 @@ def collect(manifest, tables, private, layouts=LAYOUTS):
     place_words = [tokens(p) for p in places]
     texts = {t for t in texts if not (tokens(t) and any(contains(p, tokens(t)) for p in place_words))}
     return {"texts": sorted(texts), "strict": sorted(map(clean, private["strict"])), "own": own,
-            "flavors": sorted(w for w, v in words.items() if v != "=" and w not in map(clean, private["strict"])),
+            # a replaced number such as a retail price is also an ordinary quantity, so it is not searched
+            "flavors": sorted(w for w, v in words.items()
+                              if v != "=" and not w.isdigit() and w not in map(clean, private["strict"])),
             "weights": sorted(private["weights"], key=int)}
 
 

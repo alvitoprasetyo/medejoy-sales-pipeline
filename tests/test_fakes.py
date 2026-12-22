@@ -131,7 +131,7 @@ def test_find_returns_kinds_not_values():
 HEAD = ["CABANG", "Tanggal", "Kode", "Toko", "Qty", "Rahasia Header"]
 
 
-def _collect(public=(), cell=None):
+def _collect(public=(), cell=None, words=()):
     layout = Layout(0, ("CABANG", "Tanggal", "Kode", "Toko", "Qty", "?"),
                     {1: "date", 2: "cust", 3: "name", 4: "num"}, data_col=2, date_col=1)
     rows = [HEAD,
@@ -147,7 +147,8 @@ def _collect(public=(), cell=None):
         "unique_nama_barang.xlsx": [("s", [["a", "b", "VARIAN"], ["MEREKX KEJU SATU", "MEREKX DUA", "NAMA PALSU"]])],
     }
     manifest = [dict(source="D01", file="jateng-uji.xlsx", area="jateng", code="ujx", layout="T")]
-    return collect(manifest, tables, {**PRIVATE, "public": public}, {"T": layout})
+    return collect(manifest, tables, {**PRIVATE, "public": public, "words": {**PRIVATE["words"], **dict(words)}},
+                   {"T": layout})
 
 
 def test_collect_takes_listed_and_unlisted_text():
@@ -169,6 +170,11 @@ def test_collect_leaves_public_text_alone():
     ("KD_BARANG", "KD BARANG"), ("(JATENG)", "jateng"), ("Product Name", "product_name")])
 def test_collect_ignores_other_spellings_of_public_titles(cell, public):
     assert Index(_collect(public=["kd barang"], cell=cell)).find(public, cell=True) == []
+
+
+def test_replaced_number_is_not_searched_as_a_flavor():
+    index = Index(_collect(words={"2500": "3000"}))
+    assert index.find("2500 PCS", cell=True) == [] and index.find("LATTE", cell=True)
 
 
 def test_collect_keeps_places_per_source():
