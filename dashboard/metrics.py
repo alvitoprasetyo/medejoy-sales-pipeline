@@ -123,6 +123,7 @@ def distributor(data: Data, source: str) -> dict:
 def quality(data: Data) -> dict:
     r = data.reconciliation
     reasons = data.dropped["reason"].value_counts()
+    late = data.issues[data.issues["issue"] == UNDELIVERED]
     issues = data.issues.groupby("issue").agg(rows=("rows", "sum"), sources=("source", "nunique"))
     return {
         "sources": len(r),
@@ -131,6 +132,8 @@ def quality(data: Data) -> dict:
         "output_rows": int(r["output_rows"].sum()),
         "dropped_rows": int(r["dropped_rows"].sum()),
         "max_difference": float(r["difference"].abs().max()),
+        "undelivered": int(late["rows"].sum()),
+        "cancelled": int(late.loc[late["example"] == "Batal Kirim", "rows"].sum()),
         "dropped_reasons": [(REASONS.get(k, k), int(n)) for k, n in reasons.items()],
         "issues": [(ISSUES.get(i.Index, i.Index), int(i.rows), int(i.sources))
                    for i in issues.sort_values("rows", ascending=False).itertuples()],

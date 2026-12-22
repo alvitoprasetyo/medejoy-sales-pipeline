@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sales data from $sources distributors, $period</title>
+<style>
+/* Look: the carbon-copy sales slip these files began as. Blue is the ink of what was sold,
+   pink the second sheet, used only for what came back. DIN-style type because it is the lettering of printed forms. */
+:root {
+  color-scheme: light dark;
+  --paper: rgb(248 249 253);
+  --ink: rgb(27 32 66);
+  --quiet: rgb(84 90 122);
+  --rule: rgb(208 212 230);
+  --track: rgb(229 232 244);
+  --sold: rgb(52 78 190);
+  --returned: rgb(200 50 110);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: rgb(20 23 42);
+    --ink: rgb(232 235 248);
+    --quiet: rgb(166 173 205);
+    --rule: rgb(58 64 98);
+    --track: rgb(40 45 74);
+    --sold: rgb(122 146 245);
+    --returned: rgb(236 112 158);
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.55 "Segoe UI", system-ui, sans-serif; }
+header, main, footer { max-width: 66rem; margin: 0 auto; padding: 0 1rem; }
+header { padding-top: 2rem; }
+h1, h2, h3, .sum-line, .group th { font-family: Bahnschrift, "DIN Alternate", "Segoe UI", system-ui, sans-serif; }
+h1 { font-size: clamp(1.9rem, 1.3rem + 2.6vw, 3.2rem); line-height: 1.1; margin: 0 0 .75rem; text-wrap: balance; }
+h2 { font-size: 1.6rem; line-height: 1.2; margin: 0 0 .5rem; }
+h3 { font-size: 1.25rem; margin: 0 0 .25rem; }
+p { max-width: 68ch; margin: 0 0 1rem; }
+main > section { margin-top: 3.5rem; }
+.quiet, caption { color: var(--quiet); }
+.fictional { border: 2px solid var(--returned); padding: .6rem .9rem; max-width: 68ch; }
+
+.sum-line { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin: 2rem 0 1rem; padding: 0; }
+.sum-line div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.sum-line dt { font: .95rem/1.35 "Segoe UI", system-ui, sans-serif; color: var(--quiet); max-width: 13rem; }
+.sum-line dd { margin: 0; font-size: clamp(1.7rem, 1.2rem + 2.2vw, 2.9rem); line-height: 1.15;
+  font-variant-numeric: tabular-nums; }
+.sum-line .answer dd { color: var(--sold); border-bottom: 5px double currentColor; }
+
+.split { display: grid; gap: 1.5rem 3rem; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+caption { text-align: left; padding-bottom: .5rem; }
+th, td { padding: .35rem .6rem .35rem 0; border-bottom: 1px solid var(--rule); text-align: right; vertical-align: top; }
+th { font-weight: 400; }
+thead th { color: var(--quiet); vertical-align: bottom; }
+th:first-child, .text { text-align: left; }
+td:last-child, th:last-child { padding-right: 0; }
+.group th { padding-top: 1.1rem; font-size: 1.1rem; font-weight: 700; }
+.sum th, .sum td { font-weight: 700; border-bottom: 2px solid var(--ink); }
+.chart-table td:nth-of-type(1), .returns td:nth-of-type(2) { text-align: left; white-space: nowrap; width: 45%; }
+.returns td:nth-of-type(1) { text-align: left; }
+.track { display: inline-block; width: calc(100% - 4rem); min-width: 3rem; height: .8rem; background: var(--track);
+  vertical-align: middle; margin-right: .4rem; border-radius: 0 4px 4px 0; }
+.bar { display: block; height: 100%; min-width: 1px; border-radius: 0 4px 4px 0; }
+.bar.sold { background: var(--sold); }
+.bar.returned { background: var(--returned); }
+
+.pick { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin: 1rem 0 1.5rem; }
+select { font: inherit; color: inherit; background: var(--paper); border: 2px solid var(--sold); border-radius: 4px;
+  min-height: 44px; padding: 0 .75rem; cursor: pointer; }
+select:hover { background: var(--track); }
+summary { cursor: pointer; min-height: 44px; padding: .6rem 0; color: var(--sold); text-decoration: underline; }
+summary:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--returned); outline-offset: 2px; }
+[data-source] { margin-bottom: 2.5rem; }
+.notes { margin: 1rem 0 0; padding-left: 1.2rem; max-width: 68ch; }
+.assumptions li { margin-bottom: .5rem; max-width: 72ch; }
+footer { margin-top: 3rem; padding-bottom: 3rem; }
+code { overflow-wrap: anywhere; }
+@media (min-width: 46rem) {
+  header, main, footer { padding-left: 2rem; padding-right: 2rem; }
+  header { padding-top: 3.5rem; }
+  main > section { margin-top: 5rem; }
+  .split { grid-template-columns: 1fr 1fr; }
+}
+</style>
+<noscript><style>.pick { display: none; }</style></noscript>
+</head>
+<body>
+<header>
+<h1>$sources distributor files in, one sales table out</h1>
+<p>Each distributor reports sales in its own spreadsheet layout. A Python pipeline turns them into one table and checks that no row or amount went missing. This page covers $period.</p>
+<p class="fictional">All data is fictional. Names, codes and prices were replaced, and each distributor's amounts were multiplied by its own secret factor.</p>
+<dl class="sum-line">
+<div><dt>rows in the raw files</dt><dd>$raw_rows</dd></div>
+<div><dt>dropped, each with a reason</dt><dd>- $dropped_rows</dd></div>
+<div class="answer"><dt>rows in the sales table</dt><dd>= $output_rows</dd></div>
+</dl>
+</header>
+<main>
+<section aria-labelledby="trust">
+<h2 id="trust">Can the data be trusted?</h2>
+<p>$matched of $sources files match their raw version in row count and total value. The largest difference is $max_difference rupiah, from rounding.</p>
+<div class="split">
+<div>
+<table>
+<caption>Why rows were dropped</caption>
+<thead><tr><th scope="col">Reason</th><th scope="col">Rows</th></tr></thead>
+<tbody>
+$reasons
+</tbody>
+</table>
+</div>
+<div>
+<table>
+<caption>Issues found. These rows are kept and counted.</caption>
+<thead><tr><th scope="col">Issue</th><th scope="col">Rows</th><th scope="col">Files</th></tr></thead>
+<tbody>
+$issues
+</tbody>
+</table>
+</div>
+</div>
+<details>
+<summary>Show the check for each file</summary>
+<div class="scroll" tabindex="0" role="region" aria-label="Check for each file">
+<table>
+<thead><tr><th scope="col">File</th><th scope="col">Area</th><th scope="col">Raw rows</th><th scope="col">Dropped</th><th scope="col">In the table</th><th scope="col">Result</th></tr></thead>
+<tbody>
+$reconciliation
+</tbody>
+</table>
+</div>
+</details>
+</section>
+
+<section aria-labelledby="products">
+<h2 id="products">What sells most?</h2>
+<p>$net units after returns: $sold sold, minus $returned returned, plus $bonus given as bonus. Flavors are compared within one pack size, because a 6 g sachet and a 1 kg bag both count as one unit.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Products by pack size">
+<table class="chart-table">
+<thead><tr><th scope="col">Flavor</th><th scope="col" class="text">Share of the pack size</th><th scope="col">Units after returns</th><th scope="col">Sold by, of $sources</th><th scope="col">Returned</th></tr></thead>
+$products
+</table>
+</div>
+</section>
+
+<section aria-labelledby="returns">
+<h2 id="returns">How much comes back?</h2>
+<p>$return_rate of units sold came back, across the $recording distributors whose files record returns. Every return percentage on this page is units returned divided by units sold, and leaves out distributors without return rows.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Returns by distributor">
+<table class="returns">
+<caption>In code order. The longest bar is the highest rate, not 100%.</caption>
+<thead><tr><th scope="col">Distributor</th><th scope="col" class="text">Area</th><th scope="col" class="text">Share of units returned</th><th scope="col">Units returned</th></tr></thead>
+<tbody>
+$returns
+</tbody>
+</table>
+</div>
+<p class="quiet" style="margin-top:1rem">$without</p>
+</section>
+
+<section aria-labelledby="one">
+<h2 id="one">How is one distributor doing?</h2>
+<div class="pick"><label for="source">Distributor</label><select id="source">$options</select></div>
+$distributors
+</section>
+
+<section aria-labelledby="assumptions">
+<h2 id="assumptions">What these numbers assume</h2>
+<ul class="assumptions">
+<li>Amounts cannot be added up or ranked across distributors, areas or products, so this page never does.</li>
+<li>Some stores were removed and cities were swapped between distributors. Units describe this sample, not a market.</li>
+<li>Dates were moved by a different number of weeks for each distributor, so there is no daily chart. One month of data shows no trend.</li>
+<li>Prices of $assumed_vat are assumed to include 11% VAT.</li>
+<li>$undelivered rows were not yet delivered and are still counted, including $cancelled cancelled deliveries.</li>
+<li>Customers of $name_as_customer are identified by store name, because their files have no customer code.</li>
+<li>$deductions price-deduction rows lower the value of their distributor but hold no units, so they are not in the product table.</li>
+</ul>
+</section>
+</main>
+<footer class="quiet">
+<p>Built from <code>data/output/</code> by <code>python -m dashboard</code>.</p>
+</footer>
+<script>
+const pick = document.getElementById("source");
+const show = () => document.querySelectorAll("[data-source]").forEach(s => { s.hidden = s.dataset.source !== pick.value; });
+pick.addEventListener("change", show);
+show();
+</script>
+</body>
+</html>

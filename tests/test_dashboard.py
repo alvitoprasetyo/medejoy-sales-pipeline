@@ -1,0 +1,104 @@
+"""The dashboard page: what it says, what it must not say, and the command that writes it."""
+import re
+from pathlib import Path
+
+import pytest
+from test_dashboard_metrics import data, sale
+
+from anonymize.leak_check import PATTERNS
+from dashboard.metrics import distributor, load, quality
+from dashboard.render import render
+
+REPO = Path(__file__).resolve().parents[1]
+SOURCES = [f"D{n:02d}" for n in range(1, 32)]
+SECTION = re.compile(r'<section data-source="(D\d\d)".*?</section>', re.S)
+
+
+def sale_in_april(*args, **changes):
+    return sale(*args, **changes) | {"year": 2025, "month": 4}
+
+
+@pytest.fixture(scope="module")
+def repo_data():
+    return load(REPO / "data")
+
+
+@pytest.fixture(scope="module")
+def page(repo_data):
+    return render(repo_data)
+
+
+@pytest.fixture(scope="module")
+def sections(page):
+    return {m[1]: m[0] for m in SECTION.finditer(page)}
+
+
+def test_page_shows_the_csv_numbers(page):
+    for text in ("6,393,070", "6,496,379", "103,351", "61,077", "60,355", "722", "31 of 31", "2.7%", "April 2025",
+                 "1,128", "15 cancelled"):
+        assert text in page, text
+
+
+def test_every_distributor_shows_its_own_amounts(repo_data, sections):
+    assert list(sections) == SOURCES
+    for source, html in sections.items():
+        d = distributor(repo_data, source)
+        for value in (d["dpp_sold"], d["dpp_net"], d["vat"], d["net"]):
+            assert f"Rp {value:,.0f}" in html, source
+        assert f"{d['units'].net:,}" in html
+        assert "Do not compare them with another distributor" in html
+
+
+def test_rupiah_only_inside_distributor_sections(page):
+    assert "Rp" not in SECTION.sub("", page)
+
+
+def test_missing_returns_and_discounts_are_worded(page, sections, repo_data):
+    without = [s for s in SOURCES if distributor(repo_data, s)["return_rate"] is None]
+    assert len(without) == 11
+    sentence = re.search(r"<p[^>]*>[^<]*no returns recorded[^<]*</p>", page)[0]
+    assert re.findall(r"D\d\d", sentence) == without
+    for source in without:
+        assert "none recorded" in sections[source]
+    assert "none recorded" in re.search(r"Discount.*?</tr>", sections["D14"], re.S)[0]
+    assert not re.search(r"\bnan\b|\bNone\b|-0\.0%|-0\b", page)
+
+
+def test_zero_and_tiny_rates_differ():
+    page = render(data(sale_in_april(qty_pcs=100_000), sale_in_april(type="R", qty_pcs=-10),
+                       sale_in_april(flavor="HONEY")))
+    assert "&lt;0.1%" in page and "<td>0%</td>" in page
+
+
+def test_no_long_digit_runs(page):
+    assert not re.search(r"\d{6}", page)
+
+
+def test_no_leak_patterns(page):
+    assert [kind for kind, p in PATTERNS.items() if p.search(page)] == []
+
+
+def test_nothing_is_loaded_from_outside(page):
+    assert not re.search(r"\bsrc=|@import|url\(|<link|https?:", page)
+
+
+def test_text_is_escaped():
+    page = render(data(sale_in_april(flavor="<i>"), dropped=[("D01", 1, "<b>", 0)]))
+    assert "&lt;b&gt;" in page and "<b>" not in page
+    assert "&lt;i&gt;" in page.lower() and "<i>" not in page.lower()
+
+
+def test_all_sections_visible_without_script(page):
+    assert not re.search(r"<[^>]*\shidden\b", page)
+
+
+def test_a_source_that_does_not_match_is_not_shown_as_fine():
+    d = data(sale_in_april())
+    d.reconciliation["match"] = False
+    page = render(d)
+    assert "0 of 1" in page and "Does not match" in page
+
+
+def test_quality_counts_undelivered(repo_data):
+    q = quality(repo_data)
+    assert (q["undelivered"], q["cancelled"]) == (1128, 15)
