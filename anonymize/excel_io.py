@@ -6,6 +6,7 @@ from pathlib import Path
 import openpyxl
 import xlrd
 from openpyxl.cell import WriteOnlyCell
+from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 
 MAX_BLANK_ROWS = 1000  # one real sheet claims over a million rows, almost all empty
 OLE_MAGIC = b"\xd0\xcf\x11\xe0"
@@ -57,10 +58,10 @@ def _xls_value(cell, datemode):
 
 
 def _tidy(rows):
-    """Drop the blank tail and give every row the same width."""
+    """Drop control characters and the blank tail, and give every row the same width."""
     out, blank = [], 0
     for row in rows:
-        row = [None if v == "" else v for v in row]
+        row = [ILLEGAL_CHARACTERS_RE.sub("", v) or None if isinstance(v, str) else v for v in row]
         blank = 0 if any(v is not None for v in row) else blank + 1
         out.append(row)
         if blank >= MAX_BLANK_ROWS:

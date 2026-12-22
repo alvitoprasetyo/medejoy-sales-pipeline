@@ -37,6 +37,11 @@ def test_text_starting_with_equals_is_not_a_formula(tmp_path):
     assert read_sheets(tmp_path / "a.xlsx") == [("S", [["=1+1"]])]
 
 
+def test_control_characters_are_dropped_on_read(tmp_path):
+    (tmp_path / "a.xls").write_bytes(b"A\x02B\t\x01\t5\r\n")
+    assert read_sheets(tmp_path / "a.xls") == [("", [["AB", None, "5"]])]
+
+
 def test_binary_xls_cell_types(tmp_path, monkeypatch):
     p = tmp_path / "a.xls"
     p.write_bytes(b"\xd0\xcf\x11\xe0rest")
