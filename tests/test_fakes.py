@@ -93,12 +93,14 @@ def test_unknown_unit_word_stops(faker):
 # built from pieces, so leak_check does not flag this file
 @pytest.mark.parametrize("text", [
     "hub 0812-" + "3456-7890", "62812" + "34567890", "+62 812 " + "3456 7890.",
-    "33010123" + "45678901", "01.234.567" + ".8-901.000", "01234567" + "8901000"])
+    "33010123" + "45678901", "01.234.567" + ".8-901.000", "01234567" + "8901000",
+    "0812.3456" + ".7890", "3301.0123" + ".4567.8901", "3301 0123" + " 4567 8901", "01.234.567" + ".8.901.000"])
 def test_patterns(text):
     assert Index({}).find(text, cell=False)
 
 
-@pytest.mark.parametrize("text", ["99010123" + "45678901", "10.0812" + "345678", "2020-08-12", "125000"])
+@pytest.mark.parametrize("text", ["99010123" + "45678901", "10.0812" + "345678", "2020-08-12", "125000",
+                                  "08-09-2020", "0.8123456789", "62.8123456789", "01-08-2020 - 31-08-2020"])
 def test_patterns_ignore_other_numbers(text):
     assert Index({}).find(text, cell=True) == []
 
@@ -129,12 +131,13 @@ def test_find_returns_kinds_not_values():
 HEAD = ["CABANG", "Tanggal", "Kode", "Toko", "Qty", "Rahasia Header"]
 
 
-def _collect():
+def _collect(public=(), cell=None):
     layout = Layout(0, ("CABANG", "Tanggal", "Kode", "Toko", "Qty", "?"),
                     {1: "date", 2: "cust", 3: "name", 4: "num"}, data_col=2, date_col=1)
     rows = [HEAD,
             ["KOTA UJI", "01 Sep 2020", 5501, "Toko Uji - Pasar Contoh (081234" + "567890)", "12 PCS", "MINI MARKET"],
-            ["KOTA UJI", "02 Sep 2020", "X12", "SUMBER", "nyasar disini", 1000000]]
+            ["KOTA UJI", "02 Sep 2020", "X12", "SUMBER", "nyasar disini", 1000000],
+            [cell, None, None, None, None, None]]
     tables = {
         "jateng-uji.xlsx": [("Sheet1", rows), ("Stok Gudang", [["BARIS SHEET LAIN"]])],
         "masterdata_distributor.xlsx": [("s", [
@@ -144,7 +147,7 @@ def _collect():
         "unique_nama_barang.xlsx": [("s", [["a", "b", "VARIAN"], ["MEREKX KEJU SATU", "MEREKX DUA", "NAMA PALSU"]])],
     }
     manifest = [dict(source="D01", file="jateng-uji.xlsx", area="jateng", code="ujx", layout="T")]
-    return collect(manifest, tables, PRIVATE, {"T": layout})
+    return collect(manifest, tables, {**PRIVATE, "public": public}, {"T": layout})
 
 
 def test_collect_takes_listed_and_unlisted_text():
@@ -172,3 +175,15 @@ def test_numbers_can_be_reviewed_like_words():
     assert faker.product("KEJU @2500 77") == "KEJU @3000 77"
     with pytest.raises(UnknownWord):
         faker.product("KEJU 250048")  # not 2500 followed by 48
+
+
+def test_collect_leaves_replacement_words_and_reviewed_phrases_alone():
+    index = Index(_collect(public=["mini market"], cell="RSTD KEJU"))
+    assert index.find("MEDEJOY RSTD KEJU 54 GR", cell=True) == [] and index.find("mini market", cell=True) == []
+
+
+def test_collect_leaves_parts_and_spellings_of_places_alone():
+    index = Index(_collect(cell="KOTA. UJI"))
+    assert index.find("KOTA UJI", cell=True) == []
+    index = Index(_collect(cell="DISTRIK"))
+    assert index.find("DISTRIK", cell=True) == []

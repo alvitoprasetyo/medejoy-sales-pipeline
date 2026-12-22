@@ -95,7 +95,7 @@ LAYOUTS["L02"] = Layout(
         "Neto -PPN|PPN|netto + ppn"),
     _roles(
         "2 word, 3 invoice, 7 date, 9 cust, 10 name, 12 addr, 17 person, 19 pcode, 21 product, "
-        "22 23 25 26 num, 24 word, 30 32 34 36 num, 27-29 31 33 35 37-41 money"),
+        "22 23 25 26 num, 24 word, 30 32 34 36 disc, 27-29 31 33 35 37-41 money"),
     data_col=19, date_col=7, titles={(0, 0): "DISTRIBUTOR"})
 
 # Pivot nota, 17 kolom
@@ -154,7 +154,7 @@ LAYOUTS["L07"] = Layout(
         "dinota1|dunota1|dinota2|dunota2|ppnu|jumlah|kd_sup|nm_sup|tipe|alamat|kecamatan|kota|"
         "kd_sls|nm_sls|plu|ope|barcode|noexp|droping"),
     _roles(
-        "0 date, 1 invoice, 2 pcode, 3 product, 4 6 7 num, 5 word, 8 money, 9 11 14 16 num, 10 "
+        "0 date, 1 invoice, 2 pcode, 3 product, 4 6 7 num, 5 word, 8 money, 9 11 14 16 disc, 10 "
         "12 13 15 17-19 money, 20 cust, 21 name, 23 addr, 26 code, 27 person"),
     data_col=2, date_col=0, titles={(-2, 0): "{distributor}", (-1, 0): REPORT})
 
@@ -165,8 +165,8 @@ LAYOUTS["L08"] = Layout(
         "dunota1|dinota2|dunota2|ppnu|jumlah|kd_sup|nm_sup|tipe|alamat|kecamatan|kota|kd_sls|"
         "nm_sls|plu"),
     _roles(
-        "0 date, 1 invoice, 2 pcode, 3 product, 4 6 7 num, 5 word, 8 money, 9 11 num, 10 12 "
-        "money, 13 15 num, 14 16-18 money, 19 cust, 20 name, 22 addr, 25 code, 26 person"),
+        "0 date, 1 invoice, 2 pcode, 3 product, 4 6 7 num, 5 word, 8 money, 9 11 13 15 disc, 10 "
+        "12 money, 14 16-18 money, 19 cust, 20 name, 22 addr, 25 code, 26 person"),
     data_col=2, date_col=0, titles={(-2, 0): "{distributor}", (-1, 0): "{period}"})
 
 # 14 kolom, tanpa kode barang
@@ -210,7 +210,7 @@ LAYOUTS["L12"] = Layout(
         {2: "{name} - {addr}"}),
     data_col=11, date_col=4, titles={(-2, 0): "{distributor} - {period}"})
 
-# 67 kolom, Penjualan per Supplier
+# 67 kolom, kolom Supplier di depan
 LAYOUTS["L13"] = Layout(
     0, _header(
         "Supplier|Alamat1|Alamat2|Kota|td_name|kategori|supplier_no|input_date|invoice_date|"
@@ -224,10 +224,10 @@ LAYOUTS["L13"] = Layout(
         "source_file|status_faktur|tanggal_kirim"),
     _roles(
         "0 principal, 7 8 66 date, 9 10 pcode, 11 product, 12-15 19 num, 16 17 20-22 24 26 28 39 "
-        "money, 23 25 27 29 num, 34 person, 37 invoice, 40 65 word, 42 name, 43 cust, 44 addr"),
+        "money, 23 25 27 29 disc, 34 person, 37 invoice, 40 65 word, 42 name, 43 cust, 44 addr"),
     data_col=9, date_col=8, principal_col=0)
 
-# 48 kolom, Detail Penjualan, memuat principal lain
+# 48 kolom, memuat principal lain
 LAYOUTS["L14"] = Layout(
     8, _header(
         "Cabang|No Invoice / Retur|No Faktur Pajak|Tanggal|Divisi|Customer ID|Customer|Group|"
@@ -238,7 +238,7 @@ LAYOUTS["L14"] = Layout(
         "Tempo|Group Ekspedisi|Delivery Area|No SP|Tanggal Order|Notes|No Ref"),
     _roles(
         "1 invoice, 3 date, 5 cust, 6 name, 10 addr, 11 code, 16 pcode, 17 product, 18 principal,"
-        " 20 money, 21 22 num, 23 25 27 29 31 33 35 37 num, 24 26 28 30 32 34 36 38-40 money",
+        " 20 money, 21 22 num, 23 25 27 29 31 33 35 37 disc, 24 26 28 30 32 34 36 38-40 money",
         {12: "{code} - {person}"}),
     data_col=16, date_col=3, principal_col=18,
     titles={(-8, 0): REPORT, (-7, 0): "{period}", (-6, 0): "{distributor}"})
@@ -300,7 +300,7 @@ LAYOUTS["L18"] = Layout(
         "money, 12 person"),
     data_col=6, date_col=4, total_cols=(10, 11), titles={(-4, 0): "{distributor}", (-3, 0): REPORT, (-2, 0): "{period}"})
 
-# 38 kolom, Detail Jual Total; harga beli (27) dikosongkan
+# 38 kolom; harga beli (27) dikosongkan
 LAYOUTS["L19"] = Layout(
     2, _header(
         "NO|TGL1|NOJUAL|TANGGAL|KDCUST|NMCUST|ALAMAT|KDBRG|NMBRG|JUMLAH|SAT|HARGA|DISC|TOTAL|"
@@ -311,14 +311,14 @@ LAYOUTS["L19"] = Layout(
         " 11-15 17-21 money, 34 code, 35 person"),
     data_col=7, date_col=3, titles={(-2, 0): REPORT})
 
-# 20 kolom, Data Mentah
+# 20 kolom
 LAYOUTS["L20"] = Layout(
     0, _header(
         "Tanggal|No|KdCust|CustName|SalesName|ITEMID|NamaBrg|QTY|QtyInp|Satuan|Disc1|Disc2|Disc3|"
         "Disc4|Disc5|DiscRp|NominalDpp|Kategori|Kecamatan|Kota"),
     _roles(
-        "0 date, 1 invoice, 2 cust, 3 name, 4 person, 5 pcode, 6 product, 7 8 10-14 num, 9 word, "
-        "15 16 money"),
+        "0 date, 1 invoice, 2 cust, 3 name, 4 person, 5 pcode, 6 product, 7 8 num, 10-14 disc, 9 "
+        "word, 15 16 money"),
     data_col=5, date_col=0)
 
 # Teks berpemisah tab tanpa header

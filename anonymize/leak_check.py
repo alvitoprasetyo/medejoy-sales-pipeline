@@ -14,9 +14,9 @@ from anonymize.excel_io import read_sheets
 from anonymize.layouts import LAYOUTS, Layout
 
 PATTERNS = {
-    "nomor HP": r"(?<!\d)(?<!\d\.)(?:\+?62|0)[ -]?8(?:[ -]?\d){7,11}(?!\d|\.\d)",
-    "16 digit (KTP)": r"(?<!\d)(?<!\d\.)(?!99)\d{16}(?!\d)",
-    "NPWP": r"(?<!\d)(?<!\d\.)(?:\d\d\.\d{3}\.\d{3}\.\d-\d{3}\.\d{3}|\d{15})(?!\d)",
+    "nomor HP": r"(?<!\d)(?<!\d\.)(?:\+?62[ -]?|0[ -]?)8(?:[ .-]?\d){7,11}(?!\d|\.\d)",
+    "16 digit (KTP)": r"(?<!\d)(?<!\d\.)(?!99)(?:\d{16}|\d{4}([ .-])\d{4}\1\d{4}\1\d{4})(?!\d)",
+    "NPWP": r"(?<!\d)(?<!\d\.)(?:\d\d\.\d{3}\.\d{3}\.\d[.-]\d{3}\.\d{3}|\d{15})(?!\d)",
 }
 PATTERNS = {kind: re.compile(p) for kind, p in PATTERNS.items()}
 PARTS = re.compile(r" - |[/|\n()]")
@@ -118,9 +118,10 @@ class Index:
 def collect(manifest, tables, private, layouts=LAYOUTS):
     """Gather every real text from the private tables, minus the reviewed public words."""
     words = {clean(w): v for w, v in private["words"].items()}
-    public_words = {t for w, v in words.items() if v == "=" for t in tokens(w)} | {"X", *UNITS, *MONTHS}
+    public_words = {t for w, v in words.items() for t in tokens(w if v == "=" else v)} | {"X", *UNITS, *MONTHS}
     public_texts = {clean(t) for layout in layouts.values()
                     for t in [*filter(None, layout.header), *layout.titles.values(), layout.sheet]}
+    public_texts |= set(map(clean, private.get("public", ())))
     texts, places, own, seen = set(), set(), {}, set()
 
     def add(value, code=False):
@@ -177,7 +178,10 @@ def collect(manifest, tables, private, layouts=LAYOUTS):
                         seen.add(key)
                         _add_cell(add, v, kinds.get(col, set()))
 
-    return {"texts": sorted(texts - places), "strict": sorted(map(clean, private["strict"])), "own": own,
+    # real places appear in the public master table, swapped, so their names and spellings are allowed
+    place_words = [tokens(p) for p in places]
+    texts = {t for t in texts if not (tokens(t) and any(_contains(p, tokens(t)) for p in place_words))}
+    return {"texts": sorted(texts), "strict": sorted(map(clean, private["strict"])), "own": own,
             "flavors": sorted(w for w, v in words.items() if v != "=" and w not in map(clean, private["strict"])),
             "weights": sorted(private["weights"], key=int)}
 

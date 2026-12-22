@@ -1,3 +1,5 @@
+import re
+import zipfile
 from datetime import datetime
 from types import SimpleNamespace
 
@@ -52,3 +54,30 @@ def test_unknown_file_type_is_rejected(tmp_path):
     p.write_bytes(b"\x00\x01\x02\x03")
     with pytest.raises(ValueError):
         read_sheets(p)
+
+
+def test_library_warnings_do_not_quote_cells(tmp_path, recwarn, capfd):
+    p = tmp_path / "a.xlsx"
+    write_xlsx(p, "S", [[datetime(2020, 1, 2)]])
+    with zipfile.ZipFile(p) as z:
+        parts = {n: z.read(n) for n in z.namelist()}
+    sheet = "xl/worksheets/sheet1.xml"
+    parts[sheet] = re.sub(rb"<c [^>]*>.*</c>", b'<c r="A1" s="1"><v>99912345678</v></c>', parts[sheet])
+    with zipfile.ZipFile(p, "w") as z:
+        for name, blob in parts.items():
+            z.writestr(name, blob)
+    read_sheets(p)
+    assert not recwarn.list and capfd.readouterr() == ("", "")
+
+
+def test_xls_notes_are_not_printed(tmp_path, monkeypatch, capsys):
+    import sys
+    p = tmp_path / "a.xls"
+    p.write_bytes(b"\xd0\xcf\x11\xe0rest")
+
+    def noisy(path, logfile=None, **kw):
+        print("RAHASIA", file=logfile or sys.stdout)
+        return SimpleNamespace(datemode=0, sheets=lambda: [])
+    monkeypatch.setattr(excel_io.xlrd, "open_workbook", noisy)
+    read_sheets(p)
+    assert capsys.readouterr().out == ""

@@ -269,3 +269,30 @@ def test_master_tables(faker):
                     "pcs_per_crt", "pack_per_crt", "pcs_per_pack"]
     assert normal == ["MJ-ROA-54", "MEDEJOY ROASTED 54 GR", "PCS", "54 GR", "ROASTED", 48, "-", None]
     assert cut[1:] == ["JUAL MEDEJOY KEJU 54 GR", "PCS", "54 GR", "KEJU", 48, 2, 24] and cut[0] != "P-60"
+
+
+@pytest.mark.parametrize("value", [
+    "0812.3456" + ".7890", "3301.0123" + ".4567.8901", "01.234.567" + ".8.901.000", 812345678])
+def test_long_numbers_are_not_quantities(ctx, value):
+    out, stats = run(ctx, [data_row(0, Qty=value)])
+    assert col(out[2:], "Qty") == [None] and stats["teks di kolom angka"] == 1
+
+
+def test_discount_with_dot_thousands_is_blank_not_passed(ctx):
+    assert [disc(v, ctx) for v in ("2.500", "2.500+1.000", "1.500.000", "5+10.000")] == [None] * 4
+    assert disc("2.5+3%", ctx) == "2.5+3%" and disc("0.125%", ctx) == "0.125%"
+
+
+@pytest.mark.parametrize("name, cols", [
+    ("L02", [30, 32, 34, 36]), ("L07", [9, 11, 14, 16]), ("L08", [9, 11, 13, 15]), ("L13", [23, 25, 27, 29]),
+    ("L14", [23, 25, 27, 29, 31, 33, 35, 37]), ("L20", [10, 11, 12, 13, 14])])
+def test_percent_columns_scale_a_stray_rupiah_amount(name, cols):
+    assert {LAYOUTS[name].roles[c] for c in cols} == {"disc"}
+
+
+def test_data_row_without_product_code_is_not_a_total(ctx):
+    layout = replace(SAMPLE, data_col=2, ffill=(), section_col=None)
+    total = [None] * 6 + [3, None, None, None, None, None]
+    out, stats = run(ctx, [data_row(0), data_row(1), data_row(9, Kode=None), total], layout)
+    assert stats["tidak dikenal"] == 1 and stats["total"] == 1
+    assert out[4] == [None] * 12 and out[5][6] == 3

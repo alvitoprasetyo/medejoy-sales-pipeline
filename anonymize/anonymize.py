@@ -231,6 +231,7 @@ def _classify(rows, layout, ctx, kinds):
     fields = {f: c for c, r in layout.roles.items() for f in Layout.fields(r)}
     key_field = "cust" if "cust" in fields else "name"
     key_col, last_key = fields[key_field], None
+    detail_cols = [layout.date_col, *(c for c, r in layout.roles.items() if "product" in Layout.fields(r))]
     for i, row in enumerate(rows):
         if kinds[i]:
             continue
@@ -248,7 +249,7 @@ def _classify(rows, layout, ctx, kinds):
             kinds[i] = ("principal lain" if other else "data", key)
         elif layout.section_col is not None and not is_blank(row[layout.section_col]):
             kinds[i] = ("section", None)
-        elif any(is_number(row[c]) for c in layout.total_cols):
+        elif any(is_number(row[c]) for c in layout.total_cols) and all(is_blank(row[c]) for c in detail_cols):
             kinds[i] = ("total", None)
         else:
             kinds[i] = ("tidak dikenal", None)
@@ -336,10 +337,12 @@ def _value(role, v, ctx, layout, stats):
 
 
 def num(v, ctx):
+    # nine digits or more is a phone or id number, not a quantity
     if is_number(v):
-        return v if abs(v) < 10 ** 9 else None  # longer is a phone or id number, not a quantity
+        return v if abs(v) < 10 ** 8 else None
     text = str(v).strip()
-    return text if re.fullmatch(r"\(?[-+]?\d[\d.,]*\)?%?", text) and not re.search(r"\d{9}", text) else None
+    ok = re.fullmatch(r"\(?[-+]?\d[\d.,]*\)?%?", text) and sum(c.isdigit() for c in text) < 9
+    return text if ok else None
 
 
 def money(v, ctx):
@@ -359,6 +362,8 @@ def disc(v, ctx):
         return money(v, ctx) if abs(v) > 100 else v
     text = str(v).strip()
     if not re.fullmatch(r"[\d.,+#%() -]*\d[\d.,+#%() -]*", text):
+        return None
+    if re.search(r"(?<![\d.])\d{1,3}(?:\.\d{3})+(?![\d%])", text):  # 2.500: rupiah or a percentage, so not safe
         return None
     return re.sub(r"\d+(?:\.\d+)?(?!\d|\.\d|\s*%)",
                   lambda m: money(m[0], ctx) if float(m[0]) > 100 else m[0], text)
@@ -509,7 +514,8 @@ def _read_job(job):
 def _load_private(folder):
     with _guard("private_words.json"):
         private = json.loads((folder / "private_words.json").read_text(encoding="utf-8-sig"))
-        private = {k: private[k] for k in ("words", "weights", "counts", "strict")}
+        private = {"public": []} | private
+        private = {k: private[k] for k in ("words", "weights", "counts", "strict", "public")}
     with _guard("manifest.csv"):
         with (folder / "manifest.csv").open(encoding="utf-8-sig", newline="") as f:
             manifest = [{k: r[k].strip() for k in ("source", "file", "area", "code", "layout", "principal_match")}

@@ -1,4 +1,6 @@
 """Read .xls, .xlsx and tab-separated text; write .xlsx and tab-separated text."""
+import io
+import warnings
 from pathlib import Path
 
 import openpyxl
@@ -14,10 +16,12 @@ def read_sheets(path):
     path = Path(path)
     with open(path, "rb") as f:
         head = f.read(4096)
-    if head.startswith(b"PK"):
-        return _read_xlsx(path)
-    if head.startswith(OLE_MAGIC):
-        return _read_xls(path)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")  # library warnings quote cell values and sheet names
+        if head.startswith(b"PK"):
+            return _read_xlsx(path)
+        if head.startswith(OLE_MAGIC):
+            return _read_xls(path)
     if b"\0" in head:
         raise ValueError("unknown file type")
     text = path.read_bytes().decode("cp1252", errors="replace")
@@ -37,7 +41,7 @@ def _read_xlsx(path):
 
 
 def _read_xls(path):
-    book = xlrd.open_workbook(str(path), on_demand=True)
+    book = xlrd.open_workbook(str(path), on_demand=True, logfile=io.StringIO())
     return [(s.name, _tidy([_xls_value(c, book.datemode) for c in s.row(r)] for r in range(s.nrows)))
             for s in book.sheets()]
 
