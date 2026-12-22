@@ -83,7 +83,7 @@ LAYOUTS["L01"] = Layout(
         "11 date, 12 invoice, 14 cust, 15 name, 17 addr, 18 person, 19 pcode, 20 product, 21 num,"
         " 22-24 26 money"),
     data_col=19, date_col=11, ffill=(11, 12, 14, 15, 17, 18), total_cols=(24, 26),
-    titles={(-5, 0): "{distributor}", (-2, 9): REPORT, (-1, 9): "{period}"})
+    titles={(-5, 0): "{distributor}", (-2, 9): REPORT, (-1, 9): "{period}", (1, 9): "TANGGAL", (1, 10): "NO"})
 
 # 42 kolom; judul kolom 0 tidak diperiksa dan diganti judul umum
 LAYOUTS["L02"] = Layout(

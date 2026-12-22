@@ -133,6 +133,15 @@ def test_sections_get_own_subtotals_and_grand_total(ctx):
     assert [r[6] for r in out[2:] if r[5] is None and r[11] is None] == [3, 3, 6]
 
 
+def test_second_header_line_is_a_title_but_data_there_is_kept(ctx):
+    layout = replace(SAMPLE, titles={**SAMPLE.titles, (1, 3): "NAMA"})
+    sub = [None] * 3 + ["NAMA ASLI"] + [None] * 8
+    out, stats = transform([TITLE, list(HEADER), sub, data_row(0)], layout, ctx)
+    assert out[2] == [None] * 3 + ["NAMA"] + [None] * 8 and stats["judul"] == 3 and stats["tidak dikenal"] == 0
+    _, stats = transform([TITLE, list(HEADER), data_row(0), data_row(1)], layout, ctx)
+    assert stats["judul"] == 2 and stats["data"] == 2
+
+
 def test_repeated_page_header_is_rewritten(ctx):
     out, stats = run(ctx, [data_row(0), TITLE, list(HEADER), data_row(1)])
     assert out[3] == out[0] and out[4] == out[1] and stats["judul"] == 4 and stats["tidak dikenal"] == 0

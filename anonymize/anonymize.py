@@ -187,8 +187,10 @@ def is_number(v):
 def transform(rows, layout, ctx):
     """Return the fake rows and a count per row kind and per problem."""
     stats, out, width = Counter(), [], len(layout.header)
+    below = max([0, *(r for r, _ in layout.titles)])  # extra title lines under the header, never a data row
     title_rows = {i: i - head for head in find_headers(layout, rows)
-                  for i in range(head - layout.header_row, head + 1)}
+                  for i in range(head - layout.header_row, min(head + below + 1, len(rows)))
+                  if i <= head or is_blank(rows[i][layout.data_col])}
     kinds = [("judul", None) if i in title_rows else None for i in range(len(rows))]
     _classify(rows, layout, ctx, kinds)
     dropped_stores = _pick_stores({key for kind, key in kinds if kind == "data" and key}, ctx)
