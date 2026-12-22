@@ -219,6 +219,9 @@ SKIP_DIRS = {".git", ".venv", "__pycache__", ".pytest_cache"}
 XLSX_PARTS = re.compile(r"\[Content_Types\]\.xml|_rels/\.rels|docProps/(app|core)\.xml|xl/(workbook|styles|sharedStrings)\.xml"
                         r"|xl/_rels/workbook\.xml\.rels|xl/theme/theme1\.xml|xl/worksheets/sheet\d+\.xml")
 AMOUNT = re.compile(r"[\d.,#+%()-]+")
+# number columns of the files the pipeline writes to data/output
+OUTPUT_AMOUNTS = set("""year month weight_gram qty qty_pcs unit_price discount dpp vat net_price raw_rows output_rows
+    dropped_rows raw_value output_value dropped_value difference row value first_row rows""".split())
 
 
 class CheckError(Exception):
@@ -263,19 +266,20 @@ def _output_layouts(root):
 
 def _scan_file(path, rel, index, layout):
     blob = path.read_bytes()
+    output = rel.parts[:2] == ("data", "output")
     sources = re.findall(r"D\d\d", rel.name)
     if blob.startswith(b"PK"):
         yield from _scan_zip(path, index)
         for number, (sheet, rows) in enumerate(read_sheets(path), 1):
             for kind in index.find(sheet, cell=True):
                 yield f"nama sheet {number}", kind
-            yield from _scan_rows(rows, f"sheet {number} ", index, sources, layout)
+            yield from _scan_rows(rows, f"sheet {number} ", index, sources, layout, output)
     elif b"\0" in blob:
         yield "isi", "file biner tidak dikenal"
     elif rel.parts[0] == "data":
         text = blob.decode("cp1252" if rel.suffix == ".xls" else "utf-8", errors="replace")
         rows = csv.reader(text.splitlines(), delimiter="\t" if rel.suffix == ".xls" else ",")
-        yield from _scan_rows(rows, "", index, sources, layout)
+        yield from _scan_rows(rows, "", index, sources, layout, output)
     else:
         text = blob.decode("utf-8", errors="replace")
         seen = set()
@@ -287,9 +291,11 @@ def _scan_file(path, rel, index, layout):
             yield "beberapa baris", kind
 
 
-def _scan_rows(rows, where, index, file_sources, layout):
+def _scan_rows(rows, where, index, file_sources, layout, output):
     amounts = {c for c, role in layout.roles.items() if role in VALUE_ROLES - {"word"}} if layout else set()
     for r, row in enumerate(rows, 1):
+        if output and r == 1:
+            amounts = {c for c, title in enumerate(row) if title in OUTPUT_AMOUNTS}
         row_sources = [v for v in row if isinstance(v, str) and v in index.own]
         for c, v in enumerate(row):
             if not isinstance(v, (str, int)) or isinstance(v, bool) or v == "":

@@ -42,6 +42,7 @@ class Row:
 class Dropped:
     number: int
     reason: str
+    value: float = 0.0  # in the value column of its layout
 
 
 @dataclass(frozen=True)

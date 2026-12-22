@@ -139,3 +139,15 @@ def test_refuses_old_identities(clean_repo, capsys, place):
 def test_missing_identities_is_an_error(repo, tmp_path, capsys):
     assert leak_check.main(["--private", str(tmp_path), "--repo", str(repo)]) == 1
     assert "identities.json" in capsys.readouterr().out
+
+
+def test_pipeline_amounts_may_equal_a_code_but_other_columns_may_not(tmp_path):
+    out = tmp_path / "data" / "output"
+    out.mkdir(parents=True)
+    index = Index({"texts": ["516500"]})
+    (out / "sales-all.csv").write_text("customer_number,dpp\nC1,516500\n", encoding="utf8")
+    write_xlsx(out / "sales-jateng.xlsx", "Sheet1", [["customer_number", "dpp"], ["C1", 516500]])
+    assert scan(tmp_path, index) == []
+    (out / "sales-all.csv").write_text("customer_number,dpp\n516500,1\n", encoding="utf8")
+    write_xlsx(out / "sales-jateng.xlsx", "Sheet1", [["customer_number", "dpp"], [516500, 1]])
+    assert {f.location for f in scan(tmp_path, index)} == {"baris 2 kolom 0", "sheet 1 baris 2 kolom 0"}

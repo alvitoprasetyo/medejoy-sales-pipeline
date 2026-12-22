@@ -29,6 +29,11 @@ SOURCE_VALUE = {
 ALT_VALUE = 39  # L15, second column order
 
 
+def value_of(cells, layout_name, alt=False):
+    """Money of a raw row, 0 when its value column holds no number."""
+    return number(cells[ALT_VALUE if alt else SOURCE_VALUE[layout_name].column]) or 0.0
+
+
 def number(v):
     """Return a float, or None when v is not one clear number."""
     if is_number(v):
