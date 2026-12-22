@@ -27,6 +27,7 @@ DATE = re.compile(r"\b\d{1,2}([/ -])(?:JAN|FEB|MAR|APR|MEI|MAY|JUN|JUL|AGU|AUG|S
 UNITS = {"GR", "GRAM", "GRM", "G", "KG"}
 MONTHS = "JAN FEB MAR APR MEI MAY JUN JUL AGU AUG SEP OKT OCT NOV DES DEC".split()
 PLACE_TITLES = {"area", "kota", "sales district", "wilayah", "sales area"}
+MASTER_TITLES = "product_id product_name packaging gramasi varian pcs_per_crt pack_per_crt pcs_per_pack".split()
 CODE_ROLES = {"cust", "code", "invoice", "pcode"}
 VALUE_ROLES = {"num", "money", "disc", "date", "word"}
 NUMERIC = re.compile(r"[\d.,:/ +%#()*-]+")
@@ -119,14 +120,15 @@ def collect(manifest, tables, private, layouts=LAYOUTS):
     """Gather every real text from the private tables, minus the reviewed public words."""
     words = {clean(w): v for w, v in private["words"].items()}
     public_words = {t for w, v in words.items() for t in tokens(w if v == "=" else v)} | {"X", *UNITS, *MONTHS}
-    public_texts = {clean(t) for layout in layouts.values()
+    # compared by words, like the phrase search: "KD_BARANG" and "KD BARANG" are the same title
+    public_texts = {tokens(t) for layout in layouts.values()
                     for t in [*filter(None, layout.header), *layout.titles.values(), layout.sheet]}
-    public_texts |= set(map(clean, private.get("public", ())))
+    public_texts |= set(map(tokens, [*private.get("public", ()), *MASTER_TITLES, *(i["area"] for i in manifest)]))
     texts, places, own, seen = set(), set(), {}, set()
 
     def add(value, code=False):
         text = clean(value)
-        if text in public_texts:
+        if tokens(text) in public_texts:
             return
         if code:
             if sum(c.isdigit() for c in text) >= 4 or not NUMERIC.fullmatch(text):
@@ -135,7 +137,7 @@ def collect(manifest, tables, private, layouts=LAYOUTS):
         whole = {text, clean(PATTERNS["nomor HP"].sub(" ", text))}
         for t in whole | set(PARTS.split(text)):
             t = clean(t).strip(" -.,()|*")
-            if t and t not in public_texts and _is_identity(t, public_words, t in whole):
+            if t and tokens(t) not in public_texts and _is_identity(t, public_words, t in whole):
                 texts.add(t)
 
     codes = {}
@@ -180,7 +182,7 @@ def collect(manifest, tables, private, layouts=LAYOUTS):
 
     # real places appear in the public master table, swapped, so their names and spellings are allowed
     place_words = [tokens(p) for p in places]
-    texts = {t for t in texts if not (tokens(t) and any(_contains(p, tokens(t)) for p in place_words))}
+    texts = {t for t in texts if not (tokens(t) and any(contains(p, tokens(t)) for p in place_words))}
     return {"texts": sorted(texts), "strict": sorted(map(clean, private["strict"])), "own": own,
             "flavors": sorted(w for w, v in words.items() if v != "=" and w not in map(clean, private["strict"])),
             "weights": sorted(private["weights"], key=int)}
@@ -296,14 +298,14 @@ def _scan_rows(rows, where, index, file_sources, layout):
             else:
                 kinds = index.find(text, cell=True)
             words = tokens(text)
-            if any(_contains(words, place) for s in file_sources for place in index.own.get(s, {}).values()) or any(
-                    _contains(words, index.own[s]["city"]) for s in row_sources):
+            if any(contains(words, place) for s in file_sources for place in index.own.get(s, {}).values()) or any(
+                    contains(words, index.own[s]["city"]) for s in row_sources):
                 kinds = [*kinds, "kota sendiri"]
             for kind in kinds:
                 yield f"{where}baris {r} kolom {c}", kind
 
 
-def _contains(words, place):
+def contains(words, place):
     return bool(place) and any(words[i:i + len(place)] == place for i in range(len(words) - len(place) + 1))
 
 

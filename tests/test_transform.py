@@ -227,14 +227,21 @@ def test_factor_range():
 
 
 def test_no_distributor_keeps_its_city():
-    rows = [("a", "x", "KOTA 1", "D1"), ("b", "x", "KOTA 1", "D1"), ("c", "x", "KOTA 2", "D2"),
-            ("d", "x", "KOTA 3", "D2"), ("e", "y", "KOTA 4", "D3"), ("f", "y", "KOTA 5", "D3")]
+    rows = [("a", "xx", "KOTA 1", "D1"), ("b", "xx", "KOTA 1", "D1"), ("c", "xx", "KOTA 2", "D2"),
+            ("d", "xx", "KOTA 3", "D2"), ("e", "yy", "KOTA 4", "D3"), ("f", "yy", "KOTA 5", "D3")]
     for k in range(30):
         got = swap_cities(bytes([k]) * 32, rows)
         assert all(got[code][0] != city for code, _, city, _ in rows)
-        for area in "xy":
+        for area in ("xx", "yy"):
             mine = [r for r in rows if r[1] == area]
             assert sorted(got[r[0]] for r in mine) == sorted((r[2], r[3]) for r in mine)
+
+
+def test_own_city_is_not_inside_the_new_city_or_district():
+    rows = [("a", "xx", "SATU", "D1"), ("b", "xx", "DUA", "SATU RAYA"), ("c", "xx", "KAB SATU", "D3"),
+            ("d", "xx", "TIGA", "D4"), ("e", "xx", "EMPAT", "D5")]
+    for k in range(30):
+        assert swap_cities(bytes([k]) * 32, rows)["a"] in [("TIGA", "D4"), ("EMPAT", "D5")]
 
 
 def test_shifted_rows_use_alt_layout(ctx):

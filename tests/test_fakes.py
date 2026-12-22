@@ -165,6 +165,12 @@ def test_collect_leaves_public_text_alone():
         assert index.find(text, cell=True) == [], text
 
 
+@pytest.mark.parametrize("cell, public", [
+    ("KD_BARANG", "KD BARANG"), ("(JATENG)", "jateng"), ("Product Name", "product_name")])
+def test_collect_ignores_other_spellings_of_public_titles(cell, public):
+    assert Index(_collect(public=["kd barang"], cell=cell)).find(public, cell=True) == []
+
+
 def test_collect_keeps_places_per_source():
     assert _collect()["own"] == {"D01": {"city": "KOTA UJI", "district": "DISTRIK UJI"}}
 

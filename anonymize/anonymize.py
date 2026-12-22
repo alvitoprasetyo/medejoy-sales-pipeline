@@ -19,7 +19,7 @@ from pathlib import Path
 
 from anonymize.excel_io import read_sheets, write_tab, write_xlsx
 from anonymize.layouts import LAYOUTS, Layout, LayoutError, find_headers
-from anonymize.leak_check import CODE_ROLES, UNITS, Index, clean, collect, report, scan
+from anonymize.leak_check import CODE_ROLES, UNITS, Index, clean, collect, contains, report, scan, tokens
 
 SYLLABLES = [c + v for c in "BDGJKLMNPRSTW" for v in "AIUEO"]
 LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
@@ -424,13 +424,14 @@ def pick_factor(key, source):
 
 
 def swap_cities(key, rows):
-    """rows: (code, area, city, district). Shuffle the pairs per area until nobody keeps their own city."""
+    """rows: (code, area, city, district). Shuffle the pairs per area until nobody sees their own city again."""
     out = {}
     for area in sorted({r[1] for r in rows}):
         mine = [r for r in rows if r[1] == area]
         for attempt in range(MAX_TRIES):
             mixed = sorted(mine, key=lambda r: digest(key, "city", area, attempt, r[0]))
-            if all(old[2] != new[2] for old, new in zip(mine, mixed)):
+            if not any(contains(tokens(place), tokens(old[2]))
+                       for old, new in zip(mine, mixed) for place in new[2:4]):
                 break
         else:
             raise ValueError("kota tidak bisa ditukar dalam satu area")
