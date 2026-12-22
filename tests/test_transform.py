@@ -1,5 +1,12 @@
-import pytest
+import re
+from dataclasses import replace
+from datetime import datetime, timedelta
 
+import pytest
+from conftest import HEADER, KEY, SAMPLE, data_row
+
+from anonymize.anonymize import (
+    build_master, disc, money, pick_factor, pick_shift, shift_date, swap_cities, transform)
 from anonymize.layouts import LAYOUTS, Layout, LayoutError, find_headers
 
 
@@ -40,3 +47,225 @@ def test_every_role_is_known_and_inside_header(name):
     assert layout.data_col in layout.roles
     assert layout.roles[layout.date_col] == "date" or "{date}" in layout.roles[layout.date_col]
     assert set(layout.total_cols) <= set(layout.roles)
+
+
+TITLE = ["PT ASLI 1-30 Sep 2020"] + [None] * 11
+
+
+def run(ctx, data, layout=SAMPLE):
+    return transform([TITLE, list(HEADER), *data], layout, ctx)
+
+
+def col(rows, title):
+    return [r[HEADER.index(title)] for r in rows]
+
+
+def test_title_and_header(ctx):
+    out, _ = run(ctx, [data_row(0)])
+    assert out[0][0] == "CV. PALSU 01 Agu 2020 - 31 Agu 2020" and out[0][1:] == [None] * 11
+    assert out[1] == list(HEADER)
+
+
+def test_unlisted_column_is_blank(ctx):
+    out, _ = run(ctx, [data_row(0), data_row(1)])
+    assert col(out[2:], "KTP") == [None, None]
+
+
+def test_known_columns_are_replaced(ctx):
+    out, _ = run(ctx, [data_row(3)])
+    row = dict(zip(HEADER, out[2]))
+    assert row["Tgl"] == datetime(2020, 8, 7)
+    assert row["Produk"] == "MEDEJOY KEJU 48X54 GR" and row["Principal"] == "MEDEJOY"
+    assert row["Qty"] == 4 and row["Satuan"] == "PCS"
+    assert not {row["Nota"], row["Kode"], row["Toko"]} & {"INV-0003", "C000", "TOKO CONTOH 0"}
+
+
+def test_text_in_number_column_is_blank_and_counted(ctx):
+    out, stats = run(ctx, [data_row(0, DPP="SUPPLIER ASLI", Qty="nyasar"), data_row(1, Qty=81234567890)])
+    assert col(out[2:], "DPP")[0] is None and col(out[2:], "Qty") == [None, None]
+    assert stats["teks di kolom angka"] == 3
+
+
+def test_other_principal_and_whitespace_rows_dropped(ctx):
+    data = [data_row(0), *[data_row(i, Principal="PT LAIN") for i in (1, 2)], *[[" "] * 12] * 3]
+    out, stats = run(ctx, data)
+    assert len(out) == 3 and stats["principal lain"] == 2 and stats["kosong"] == 3 and stats["data"] == 1
+
+
+def test_really_empty_row_keeps_its_place(ctx):
+    out, stats = run(ctx, [data_row(0), [None] * 12, data_row(1)])
+    assert out[3] == [None] * 12 and stats["jarak"] == 1
+
+
+def test_unknown_row_is_blanked_and_counted(ctx):
+    out, stats = run(ctx, [data_row(0), ["Dicetak oleh BPK ASLI"] + [None] * 11])
+    assert out[3] == [None] * 12 and stats["tidak dikenal"] == 1
+
+
+def test_raw_rows_equal_kept_plus_dropped(ctx):
+    data = [data_row(i, store=i % 40) for i in range(200)] + [[" "] * 12, [None] * 12, data_row(5, Principal="X")]
+    out, stats = run(ctx, data)
+    dropped = stats["kosong"] + stats["principal lain"] + stats["toko contoh"]
+    assert len(out) + dropped == len(data) + 2
+    assert stats["data"] + stats["toko contoh"] == 200
+
+
+def test_vat_ratio(ctx):
+    out, _ = run(ctx, [data_row(i, dpp=999 * i + 7) for i in range(100)])
+    assert all(abs(v - d * 0.11) <= 1.2 for d, v in zip(col(out[2:], "DPP"), col(out[2:], "PPN")))
+
+
+def test_total_row_matches_kept_rows(ctx):
+    data = [data_row(i, store=i % 40, dpp=i * 10.25) for i in range(100)]
+    total = [None] * 6 + [5050, None, 50737.5, 1, None, None]
+    out, stats = run(ctx, data + [total])
+    assert stats["toko contoh"] > 0 and stats["total"] == 1
+    assert out[-1][6] == sum(col(out[2:-1], "Qty"))
+    assert out[-1][8] == pytest.approx(sum(col(out[2:-1], "DPP")))
+
+
+def test_sections_get_own_subtotals_and_grand_total(ctx):
+    section = [None] * 11 + ["MEREKX KEJU 60 GR"]
+    total = [None] * 6 + [1, None, None, None, None, None]
+    data = [section, data_row(0), data_row(1), total, section, data_row(2), total, total]
+    out, stats = run(ctx, data)
+    assert out[2][11] == "MEDEJOY KEJU 54 GR" and stats["section"] == 2
+    assert [r[6] for r in out[2:] if r[5] is None and r[11] is None] == [3, 3, 6]
+
+
+def test_repeated_page_header_is_rewritten(ctx):
+    out, stats = run(ctx, [data_row(0), TITLE, list(HEADER), data_row(1)])
+    assert out[3] == out[0] and out[4] == out[1] and stats["judul"] == 4 and stats["tidak dikenal"] == 0
+
+
+@pytest.mark.parametrize("value, want", [
+    ("10%", "10%"), ("5,2000", "5,{2000}"), ("1500,2500.50", "{1500},{2500.50}"), ("2,56%", "2,56%"),
+    ("#2000+5", "#{2000}+5"), (12, 12), (2.5, 2.5), ("teks", None), ("250%", "250%")])
+def test_mixed_discount(ctx, value, want):
+    if isinstance(want, str):
+        want = re.sub(r"{(.+?)}", lambda m: f"{float(m[1]) * ctx.factor:.{len(m[1].partition('.')[2])}f}", want)
+    assert disc(value, ctx) == want
+
+
+def test_numeric_discount_above_100_is_rupiah(ctx):
+    assert disc(-3000, ctx) == round(-3000 * ctx.factor)
+
+
+def test_money_keeps_decimals_and_text_form(ctx):
+    ctx = replace(ctx, factor=1.25)
+    assert money(1001, ctx) == 1251 and isinstance(money(1001, ctx), int)
+    assert money(10.52, ctx) == 13.15
+    assert money("-1000,56", ctx) == "-1250,70"
+    assert money("8.000", ctx) == "10.000"
+    assert money("TOKO", ctx) is None
+
+
+def test_store_dropped_with_all_its_rows_including_filled_down(ctx):
+    data = []
+    for i in range(100):
+        data.append(data_row(i, store=i))
+        data.append(data_row(i, store=i, Kode=None, Toko=None, Nota=None))
+    out, stats = run(ctx, data)
+    assert stats["toko contoh"] == 20 and stats["data"] == 180
+    kode = col(out[2:], "Kode")
+    assert all(a and b is None for a, b in zip(kode[::2], kode[1::2]))
+
+
+def test_small_source_keeps_all_stores(ctx):
+    _, stats = run(ctx, [data_row(i, store=i) for i in range(19)])
+    assert stats["toko contoh"] == 0
+
+
+def test_store_without_code_is_picked_by_name(ctx):
+    layout = replace(SAMPLE, roles={c: r for c, r in SAMPLE.roles.items() if c != 2})
+    _, stats = run(ctx, [data_row(i, store=i % 50) for i in range(100)], layout)
+    assert stats["toko contoh"] == 10
+
+
+def test_combined_cells(ctx):
+    roles = {**SAMPLE.roles, 3: "{cust}\n{name}\n{addr}", 1: "{invoice}\n{date}"}
+    layout = replace(SAMPLE, roles=roles, months="en")
+    out, stats = run(ctx, [data_row(0, Toko="C001\nTOKO UJI\nJL ASLI 1", Nota="IN-1\n08/Sep/2020"),
+                           data_row(1, Toko="TOKO UJI")], layout)
+    first, second = col(out[2:], "Toko")
+    assert first.split("\n")[1] == second and first.count("\n") == 2 and "ASLI" not in first
+    assert col(out[2:], "Nota")[0].endswith("\n11/Aug/2020")
+    assert stats["pola lain"] == 2
+
+
+@pytest.mark.parametrize("text, months, want", [
+    ("08-09-2020", "id", "11-08-2020"), ("08/09/2020", "id", "11/08/2020"), ("2020-09-08", "id", "2020-08-11"),
+    ("08 Sep 2020", "id", "11 Agu 2020"), ("8 Sep 2020", "en", "11 Aug 2020"), ("bukan tanggal", "id", None)])
+def test_text_dates(text, months, want):
+    assert shift_date(text, timedelta(days=-28), months) == want
+
+
+def test_dates_stay_in_one_month_and_keep_weekday():
+    d = [datetime(2020, 9, 1), datetime(2020, 9, 30)]
+    s = pick_shift(KEY, d)
+    assert s.days % 7 == 0 and s.days < 0
+    assert len({((x + s).year, (x + s).month) for x in d}) == 1
+
+
+def test_shift_always_changes_the_month():
+    d = datetime(2020, 9, 20)
+    assert all((d + pick_shift(bytes([k]) * 32, [d])).replace(day=1) != datetime(2020, 9, 1) for k in range(150))
+
+
+def test_factor_range():
+    factors = [pick_factor(KEY, f"D{i:02d}") for i in range(500)]
+    assert all(0.6 <= f <= 1.4 and not 0.95 < f < 1.05 for f in factors) and len(set(factors)) == 500
+
+
+def test_no_distributor_keeps_its_city():
+    rows = [("a", "x", "KOTA 1", "D1"), ("b", "x", "KOTA 1", "D1"), ("c", "x", "KOTA 2", "D2"),
+            ("d", "x", "KOTA 3", "D2"), ("e", "y", "KOTA 4", "D3"), ("f", "y", "KOTA 5", "D3")]
+    for k in range(30):
+        got = swap_cities(bytes([k]) * 32, rows)
+        assert all(got[code][0] != city for code, _, city, _ in rows)
+        for area in "xy":
+            mine = [r for r in rows if r[1] == area]
+            assert sorted(got[r[0]] for r in mine) == sorted((r[2], r[3]) for r in mine)
+
+
+def test_shifted_rows_use_alt_layout(ctx):
+    out, _ = run(ctx, [data_row(0, Tgl=None, Qty=5000, PPN="NAMA SUPPLIER")])
+    assert col(out[2:], "Qty") == [round(5000 * ctx.factor)] and col(out[2:], "PPN") == [None]
+
+
+def test_unknown_words_are_collected_without_stopping_the_source(ctx):
+    out, _ = run(ctx, [data_row(0, Produk="ANEH KEJU"), data_row(1, Satuan="LAIN")])
+    assert ctx.faker.unknown == {"ANEH", "LAIN"} and len(out) == 4
+
+
+def test_unexpected_type_in_text_column_is_blank(ctx):
+    out, stats = run(ctx, [data_row(0, Kode=datetime(2020, 1, 1))])
+    assert col(out[2:], "Kode") == [None] and stats["tipe tak terduga"] == 1
+
+
+def test_master_tables(faker):
+    tables = {
+        "masterdata_distributor.xlsx": [("s", [
+            ["area", "distributor", "kota", "sales district", "code"],
+            ["X", "ASLI SATU", "KOTA 1", "DS 1", "aa"], ["X", "ASLI DUA", "KOTA 2", "DS 2", "bb"],
+            ["X", "TANPA FILE", "KOTA 3", "DS 3", "cc"]])],
+        "masterdata_products.xlsx": [("jateng", [
+            ["product_id", "product_name", "packaging", "gramasi", "varian", "dbp", "a", "b", "c", "d", "e",
+             "pcs_per_crt", "pack_per_crt", "pcs_per_pack"],
+            ["K-60", "MEREKX CLT 60 GR", "PCS", "60 GR", "LATTE", 1, 2, 3, 4, 5, 6, 48, "-", None],
+            ["P-60", "JUAL MEREKX KEJU 60 GR", "PCS", "60 GR", "KEJU", 1, 2, 3, 4, 5, 6, 48, 2, 24]])],
+        "unique_nama_barang.xlsx": [("s", [
+            ["a", "b", "VARIAN", "GRAMASI", "PRODUCT NAME", "PRODUCT ID"],
+            ["MEREKX CLT 60 GR", None, "ROASTED", "54 GR", "MEDEJOY ROASTED 54 GR", "MJ-ROA-54"]])],
+    }
+    manifest = [dict(source="D01", code="aa", area="jateng"), dict(source="D02", code="BB", area="jateng")]
+    out = build_master(tables, manifest, faker)
+    head, *rows = out["distributor"]
+    assert head == ["area", "distributor", "kota", "sales district", "code"]
+    assert [(r[0], *r[2:]) for r in rows] == [("X", "KOTA 2", "DS 2", "D01"), ("X", "KOTA 1", "DS 1", "D02")]
+    assert "ASLI" not in str(rows)
+    head, normal, cut = out["products-jateng"]
+    assert head == ["product_id", "product_name", "packaging", "gramasi", "varian",
+                    "pcs_per_crt", "pack_per_crt", "pcs_per_pack"]
+    assert normal == ["MJ-ROA-54", "MEDEJOY ROASTED 54 GR", "PCS", "54 GR", "ROASTED", 48, "-", None]
+    assert cut[1:] == ["JUAL MEDEJOY KEJU 54 GR", "PCS", "54 GR", "KEJU", 48, 2, 24] and cut[0] != "P-60"
