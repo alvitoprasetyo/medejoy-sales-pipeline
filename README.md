@@ -2,6 +2,8 @@
 
 A Python pipeline that turns 31 differently laid out sales files into one checked table, and a dashboard that shows the result. All data in this repository is fictional.
 
+**[Open the dashboard](https://alvitoprasetyo.github.io/medejoy-sales-pipeline/)**
+
 ## Problem
 
 A snack company sells through 31 distributors in three areas of Indonesia. Each one sends its monthly sales in its own spreadsheet layout. Column names, units, date formats, tax treatment and product spellings all differ, and some files repeat headers and totals between the rows. Nobody can add them up as they are.
@@ -26,13 +28,15 @@ Every step follows written rules, so the same input always gives the same output
 - 61,077 raw rows became 60,355 sales rows. The other 722 were titles, blank rows, totals, section labels and rows with zero quantity and value. Each one is listed with its reason.
 - One table with 23 columns holds 6,393,070 units after returns, for April 2025.
 
-The dashboard is one HTML file, [docs/index.html](docs/index.html). Download it and open it in a browser, or build it yourself.
+The [dashboard](https://alvitoprasetyo.github.io/medejoy-sales-pipeline/) is one HTML file, `docs/index.html`, and also works offline.
 
 ## Run it
 
-You need Python 3.12. From the project folder on Windows:
+You need Git and Python 3.12. On Windows:
 
 ```powershell
+git clone https://github.com/alvitoprasetyo/medejoy-sales-pipeline.git
+cd medejoy-sales-pipeline
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
