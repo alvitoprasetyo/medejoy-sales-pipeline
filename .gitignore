@@ -2,3 +2,19 @@
 __pycache__/
 .pytest_cache/
 ~$*
+
+# referensi desain, bukan bagian project
+DESIGN.md
+ui-design-example.html
+
+# pengaman kalau file privat tidak sengaja tersalin ke sini
+secret.key
+identities.json
+private_words*.json
+unknown_words.txt
+unique_nama_barang.xlsx
+masterdata_*.xlsx
+/manifest.csv
+mentah/
+_staging/
+.env
