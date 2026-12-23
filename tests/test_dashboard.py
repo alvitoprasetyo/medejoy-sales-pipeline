@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 from test_dashboard_metrics import data, sale
 
-from anonymize.anonymize import FRUITS
+from anonymize.anonymize import DISTRIBUTORS
 from anonymize.leak_check import PATTERNS
 from dashboard.__main__ import main
 from dashboard.english import english, indonesian, untranslated
@@ -95,7 +95,7 @@ def test_missing_returns_and_discounts_are_worded(page, sections, repo_data):
     without = [s for s in SOURCES if distributor(repo_data, s)["return_rate"] is None]
     assert len(without) == 11
     sentence = re.search(r"<p[^>]*>[^<]*no returns recorded[^<]*</p>", page)[0]
-    assert re.findall("|".join(FRUITS), sentence) == [distributor(repo_data, s)["name"] for s in without]
+    assert re.findall("|".join(DISTRIBUTORS), sentence) == [distributor(repo_data, s)["name"] for s in without]
     for source in without:
         assert "not recorded" in sections[source]
     assert "not recorded" in re.search(r"Discount.*?</tr>", sections["D14"], re.S)[0]
@@ -157,11 +157,11 @@ def test_brief_is_the_first_step(page):
     assert "Net amount differs" not in page
 
 
-def test_distributors_are_fruits_in_both_languages(page, other, repo_data):
+def test_distributor_names_are_the_same_in_both_languages(page, other, repo_data):
     names = dict(zip(repo_data.sales["source"], repo_data.sales["distributor"]))
-    assert [names[s] for s in SOURCES] == FRUITS
+    assert [names[s] for s in SOURCES] == DISTRIBUTORS
     for html in (page, other):
-        assert re.findall(r'<option value="(D\d\d)" data-area="\w+">(\w+),', html) == list(zip(SOURCES, FRUITS))
+        assert re.findall(r'<option value="(D\d\d)" data-area="\w+">([^,<]+),', html) == list(zip(SOURCES, DISTRIBUTORS))
         text = re.sub(r"<script.*?</script>|<[^>]+>", " ", html, flags=re.S)
         assert not re.search(r"(?<!-)\bD\d\d\b", text)  # codes are left only in file names
 

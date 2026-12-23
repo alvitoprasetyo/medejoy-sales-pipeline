@@ -8,11 +8,11 @@ A text is looked up with its numbers, months, source codes and distributor names
 import re
 from calendar import month_name
 
-from anonymize.anonymize import FRUITS
+from anonymize.anonymize import DISTRIBUTORS
 
 MONTHS = dict(zip(month_name[1:], ("Januari Februari Maret April Mei Juni Juli Agustus September Oktober November "
                                    "Desember").split()))
-NAME = rf"(?:D\d\d|{'|'.join(FRUITS)})"
+NAME = rf"(?:D\d\d|{'|'.join(map(re.escape, DISTRIBUTORS))})"
 VALUE = re.compile(rf"\b(?:{'|'.join(MONTHS)})\b"
                    rf"|\b{NAME}(?:(?:, | and ){NAME})*\b"
                    r"|(?<![\w.])\d+(?:,\d{3})*(?:\.\d{1,2})?(?!\w|\.\d)(?: (?:billion|million)\b)?")

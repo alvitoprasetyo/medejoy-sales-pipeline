@@ -25,8 +25,9 @@ SYLLABLES = [c + v for c in "BDGJKLMNPRSTW" for v in "AIUEO"]
 LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 STORE_PREFIXES = ["TOKO", "TK", "UD", "WARUNG", "CV"]
 # the fake name of each distributor, D01 first. Always Indonesian, also on the English page
-FRUITS = ("Alpukat Anggur Apel Belimbing Ceri Delima Duku Durian Jambu Jeruk Kedondong Kelapa Kelengkeng Kurma Leci Lemon "
-          "Mangga Manggis Markisa Melon Nanas Nangka Pepaya Persik Pir Pisang Rambutan Salak Sawo Semangka Sirsak").split()
+DISTRIBUTORS = [f"Dist. {fruit}" for fruit in (
+    "Alpukat Anggur Apel Belimbing Ceri Delima Duku Durian Jambu Jeruk Kedondong Kelapa Kelengkeng Kurma Leci Lemon "
+    "Mangga Manggis Markisa Melon Nanas Nangka Pepaya Persik Pir Pisang Rambutan Salak Sawo Semangka Sirsak").split()]
 MAX_TRIES = 5000
 FAKE_PRINCIPAL = "MEDEJOY"
 MONTHS = {"id": "Jan Feb Mar Apr Mei Jun Jul Agu Sep Okt Nov Des".split(),
@@ -154,8 +155,8 @@ def _pick(options, byte):
     return options[byte % len(options)]
 
 
-def fruit(source):
-    return FRUITS[int(source[1:]) - 1]
+def distributor_name(source):
+    return DISTRIBUTORS[int(source[1:]) - 1]
 
 
 def _word(digest, syllables):
@@ -456,7 +457,7 @@ def build_master(tables, manifest, faker):
     head, *rows = tables["masterdata_distributor.xlsx"][0][1]
     rows = [r for r in rows if r[4] and clean(r[4]) in sources]
     cities = swap_cities(faker.key, [(r[4], r[0], r[2], r[3]) for r in rows])
-    fake = [[r[0], fruit(sources[clean(r[4])]), *cities[r[4]], sources[clean(r[4])]] for r in rows]
+    fake = [[r[0], distributor_name(sources[clean(r[4])]), *cities[r[4]], sources[clean(r[4])]] for r in rows]
     out = {"distributor": [head[:5], *sorted(fake, key=lambda r: r[4])]}
 
     listed = tables["unique_nama_barang.xlsx"][0][1][1:]
@@ -493,7 +494,7 @@ def build_customers(tables, manifest, faker):
                 name = (split_role(joined, name) or {"name": name})["name"]  # the list can hold the address too
             known = not is_blank(number) and clean(number) in seen["cust"]
             if known or (not is_blank(name) and store_key(name) in seen["name"]):
-                row = (fruit(source), faker.code(number, f"{source}|cust") if known else None,
+                row = (distributor_name(source), faker.code(number, f"{source}|cust") if known else None,
                        None if is_blank(name) else faker.name(name), clean(channel) if clean(channel) in CHANNELS else None)
                 out[row] = None  # a dict keeps the order and drops repeats
     return [["distributor", "customer_number", "customer_name", "channel"], *map(list, out)]
@@ -632,7 +633,7 @@ def _build(private, manifest, tables, key, index):
         if clean(item["code"]) not in codes:
             raise RunError(f"{source}: code tidak ada di masterdata")
         with guard(source):
-            distributor = fruit(source)
+            distributor = distributor_name(source)
             ctx = Context(faker, pick_factor(key, source), shift, distributor, item["principal_match"], DROP_RATE,
                           source, min(dates) + shift)
             rows, stats = transform(tables[item["file"]][0][1], layout, ctx)

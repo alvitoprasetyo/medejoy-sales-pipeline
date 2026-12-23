@@ -38,7 +38,7 @@ The [dashboard](https://alvitoprasetyo.github.io/medejoy-sales-pipeline/) is one
 - The file of D03 has no unit column. A 24 g row is counted in packs, unless its price is a full carton price: 1 row was counted as a carton for that reason.
 - 1,128 rows were not yet delivered and are still counted, including 15 cancelled deliveries.
 - Customers of D12, D16 and D28 are identified by store name, because their files have no customer code. Stores that share a name count as one.
-- Distributors have the names of fruits. `data/raw/manifest.csv` lists which name belongs to which code, such as D03.
+- Distributors are named after fruits in Indonesian, such as Dist. Apel. `data/raw/manifest.csv` lists which name belongs to which code, such as D03.
 - `channel` is GT, MTI, NKA or SUBDIST (a sub-distributor, not a store) and comes from the customer list, by customer number and then by store name. MTI 2 counts as MTI. `kosong` means the customer is not in the list yet, so it is a new store.
 - A row that is identical to an earlier row of the same file is removed. Its value is listed in the quality report.
 - The data covers one month, and dates were moved by a different number of weeks for each distributor. It cannot show trends.

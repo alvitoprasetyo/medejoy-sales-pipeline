@@ -273,6 +273,8 @@ code { font: inherit; font-weight: 600; overflow-wrap: anywhere; }
   .steps strong { font-size: .75rem; }
   .steps small { display: none; }
   .file-name .lock { margin-left: 0; }
+  /* the area goes below the distributor, so the bar keeps its room */
+  [data-chart=source] th { white-space: normal; min-width: 8rem; }
   /* too narrow for five columns: each row becomes a name, its bar and one line of figures */
   .chart-table thead, .returns thead { position: absolute; width: 1px; height: 1px; overflow: clip; clip-path: inset(50%); }
   .chart-table, .chart-table tbody, .returns, .returns tbody { display: block; }
