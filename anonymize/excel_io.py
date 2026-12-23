@@ -1,4 +1,3 @@
-"""Read .xls, .xlsx and tab-separated text; write .xlsx and tab-separated text."""
 import io
 import warnings
 from pathlib import Path
@@ -13,7 +12,6 @@ OLE_MAGIC = b"\xd0\xcf\x11\xe0"
 
 
 def read_sheets(path):
-    """Return [(sheet name, rows)]. The file type comes from the content, not the extension."""
     path = Path(path)
     with open(path, "rb") as f:
         head = f.read(4096)
@@ -58,7 +56,6 @@ def _xls_value(cell, datemode):
 
 
 def _tidy(rows):
-    """Drop control characters and the blank tail, and give every row the same width."""
     out, blank = [], 0
     for row in rows:
         row = [ILLEGAL_CHARACTERS_RE.sub("", v) or None if isinstance(v, str) else v for v in row]

@@ -1,4 +1,3 @@
-"""python -m dashboard: turn data/output into docs/index.html (English) and docs/id.html (Indonesian) and open the English one."""
 import argparse
 import sys
 import webbrowser

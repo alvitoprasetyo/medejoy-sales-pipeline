@@ -21,7 +21,6 @@ HEAD = list(LAYOUTS["L11"].header)
 
 
 def line(n, **change):
-    """A row of the 10 column layout: 12 pieces for 111000 including tax."""
     base = {0: "BUDI", 1: f"C{n} - TOKO {n}", 2: "JL. CONTOH", 3: "KITA", 4: f"F{n}", 5: "26/04/2025",
             6: "SNACK MEDEJOY SALTED 100GR X 48PCS", 7: "12 PCS", 8: "0.000", 9: "111000.000"}
     return cells(len(HEAD), base | {int(k[1:]): v for k, v in change.items()})
@@ -136,7 +135,6 @@ def test_repeated_rows_are_dropped_with_a_reason(tmp_path, capsys):
 
 
 def test_repo_data():
-    """The published result belongs to the published data and passed every check."""
     lines = table(REPO / "data" / "output" / "quality" / "reconciliation.csv")
     assert len(lines) == 31 and all(r["match"] == "True" for r in lines)
     assert sum(int(r["output_rows"]) for r in lines) == 60279

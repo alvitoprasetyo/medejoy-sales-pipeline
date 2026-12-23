@@ -16,7 +16,6 @@ def item(path, layout, match=""):
 
 
 def sheet(tmp_path, layout, rows, above=None):
-    """Write rows under the real header of a layout."""
     lay = LAYOUTS[layout]
     path = tmp_path / "a.xlsx"
     write_xlsx(path, "S", [[None]] * (lay.header_row or 0) + [list(lay.header)] + rows)

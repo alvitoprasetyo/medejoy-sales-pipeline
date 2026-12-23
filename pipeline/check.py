@@ -1,4 +1,3 @@
-"""Prove that nothing got lost or changed between the raw files and the output."""
 from collections import Counter
 from dataclasses import dataclass
 
@@ -32,7 +31,6 @@ class Report:
 
 
 def raw_value(source, layout):
-    """Add up the raw value column, independent of how the rows were classified."""
     alt = {r.number for r in source.data if r.alt}
     return sum(value_of(cells, layout, n in alt) for n, cells in enumerate(source.rows, 1))
 
@@ -51,7 +49,6 @@ def check(results):
 
 
 def _check_source(res):
-    """Return the reconciliation line, the failures and the things only worth reporting."""
     frame = pd.DataFrame(res.rows, columns=res.rows[0].keys() if res.rows else ["dpp", "net_price"])
     frame["row"] = res.numbers
     failed, reported = [], []

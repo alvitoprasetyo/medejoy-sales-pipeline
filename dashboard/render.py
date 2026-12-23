@@ -1,6 +1,3 @@
-"""Turn the dashboard numbers into one HTML page that needs no server and no internet.
-
-The texts are Indonesian. Numbers and months are still written the English way here: english.py makes both pages from this one."""
 import json
 from calendar import month_name
 from datetime import datetime
@@ -51,7 +48,6 @@ def _rupiah(value):
 
 
 def _short(value):
-    """Rupiah short enough for a headline. The page script has the same rule."""
     for size, word in ((1e9, "billion"), (1e6, "million")):
         if abs(value) >= size:
             return f"Rp {value / size:,.2f} {word}"
@@ -111,7 +107,6 @@ def _area_goals(sales):
 
 
 def _chart(sales, key, label=str, ranked=True):
-    """One bar per value of a column, in units after returns."""
     pcs = sales[sales["flavor"].notna()].groupby(key)["qty_pcs"].sum()
     if ranked:
         pcs = pcs.sort_values(ascending=False)
@@ -136,7 +131,6 @@ def _return_rows(details):
 
 
 def _cell(v):
-    """A value the way Excel would show it."""
     if v is None or v == "" or pd.isna(v):
         return ""
     if isinstance(v, datetime):
@@ -192,7 +186,6 @@ def _final_table(data):
 
 
 def _trace(data):
-    """Texts for the one row the page follows. Empty without raw files, as in the small test tables."""
     if not data.previews:
         return dict.fromkeys("raw_date raw_store raw_product raw_qty raw_total date customer dpp vat net product code "
                              "flavor weight pcs".split(), "")
@@ -229,7 +222,6 @@ Penyebab umumnya harga karton tercatat untuk satu pak, atau salah ketik.</p>
 
 
 def _json(sales):
-    """Data for the filters. Numbers keep their separators, and "<" cannot close the script."""
     data = {s: {**d, "deductions": f"{d['deductions']:,}", "rows": [[w, f, *(None if n is None else f"{n:,}" for n in counts), channel]
                                                                        for w, f, *counts, channel in d["rows"]]}
             for s, d in cube(sales).items()}

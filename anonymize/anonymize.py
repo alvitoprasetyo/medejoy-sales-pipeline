@@ -1,4 +1,3 @@
-"""Turn the private raw files into consistent fake ones."""
 import argparse
 import csv
 import hashlib
@@ -37,8 +36,6 @@ PHONE = re.compile(r"(?:\+?62|0)[ .-]?8(?:[ .-]?\d){7,11}")
 
 
 class UnknownWord(Exception):
-    """A product word nobody has reviewed yet. The message never contains it."""
-
     def __init__(self):
         super().__init__("kata produk belum terdaftar")
 
@@ -65,7 +62,6 @@ class Faker:
         return digest(self.key, *parts)
 
     def _unique(self, kind, scope, value, build):
-        """Try build(random bytes) until the result is unused and matches no real identity."""
         memo = (kind, scope, value)
         if memo not in self._memo:
             for attempt in range(MAX_TRIES * 3):
@@ -88,7 +84,6 @@ class Faker:
         return self._unique("addr", "", store_key(v), lambda d, _: f"JL {_word(d, 3)} {d[9] % 200 + 1}")
 
     def code(self, v, scope):
-        """Letters become letters, digits become digits, the rest stays."""
         text = " ".join(str(v).upper().split())
 
         def build(seed, extra):
@@ -106,7 +101,6 @@ class Faker:
         return int(out) if isinstance(v, int) else out
 
     def product(self, v):
-        """Replace brand, flavor and weight word by word; stop on anything unknown."""
         text, unknown = str(v), set()
 
         def swap(m):
@@ -146,7 +140,6 @@ class Faker:
 
 
 def store_key(v):
-    """Same store, same key: ignore case, spacing, phone numbers and trailing marks."""
     text = PHONE.sub(" ", str(v).upper())
     return " ".join(re.sub(r"[()|*]", " ", text).split()).strip(" -.,/") or "-"
 
@@ -190,7 +183,6 @@ def is_number(v):
 
 
 def transform(rows, layout, ctx):
-    """Return the fake rows and a count per row kind and per problem."""
     stats, out, width = Counter(), [], len(layout.header)
     title_rows = _title_rows(rows, layout)
     kinds = classify(rows, layout, ctx.principal_match)
@@ -230,7 +222,6 @@ def transform(rows, layout, ctx):
 
 
 def _title_rows(rows, layout):
-    """Return {row number: position relative to its header}."""
     below = max([0, *(r for r, _ in layout.titles)])  # extra title lines under the header, never a data row
     return {i: i - head for head in find_headers(layout, rows)
             for i in range(head - layout.header_row, min(head + below + 1, len(rows)))
@@ -238,7 +229,6 @@ def _title_rows(rows, layout):
 
 
 def classify(rows, layout, principal_match):
-    """Return (row kind, store key) for every raw row."""
     titles = _title_rows(rows, layout)
     kinds = [("judul", None) if i in titles else None for i in range(len(rows))]
     fields = {f: c for c, r in layout.roles.items() for f in Layout.fields(r)}
@@ -288,7 +278,6 @@ def _title_row(layout, offset, ctx):
 
 
 def split_role(role, v):
-    """Split a combined cell into its fields, or return None when it has another shape."""
     pieces = re.split(r"{(\w+)}", role)
     names, seps = pieces[1::2], pieces[2::2]
     pattern = "".join(f"(.+?){re.escape(s)}" for s in seps[:-1]) + "(.*)"
@@ -302,7 +291,6 @@ def _main_field(role):
 
 
 def _field(role, field, v):
-    """Normalized store key taken out of a plain or combined cell."""
     if is_blank(v):
         return None
     if "{" in role:
@@ -325,7 +313,6 @@ def _cell(role, v, ctx, layout, stats):
 
 
 def _value(role, v, ctx, layout, stats):
-    """Replace one value according to its role. Anything unexpected becomes blank and is counted."""
     faker = ctx.faker
     if role in ("num", "money", "disc"):
         new = {"num": num, "money": money, "disc": disc}[role](v, ctx)
@@ -371,7 +358,6 @@ def money(v, ctx):
 
 
 def disc(v, ctx):
-    """Numbers above 100 without % are rupiah, the rest are percentages."""
     if is_number(v):
         return money(v, ctx) if abs(v) > 100 else v
     text = str(v).strip()
@@ -388,7 +374,6 @@ def _decimals(v):
 
 
 def parse_date(text):
-    """Return (date, format string), or None when text is not a known date form."""
     text = text.strip()
     if m := re.fullmatch(r"(\d{4})([-/])(\d\d)\2(\d\d)", text):
         year, sep, month, day = m.groups()
@@ -417,7 +402,6 @@ def shift_date(text, shift, months):
 
 
 def pick_shift(key, dates):
-    """Whole weeks back, so that every date lands in one month other than its own."""
     first, last = min(dates), max(dates)
     options = []
     for weeks in range(1, 105):
@@ -436,7 +420,6 @@ def pick_factor(key, source):
 
 
 def swap_cities(key, rows):
-    """rows: (code, area, city, district). Shuffle the pairs per area until nobody sees their own city again."""
     out = {}
     for area in sorted({r[1] for r in rows}):
         mine = [r for r in rows if r[1] == area]
@@ -452,7 +435,6 @@ def swap_cities(key, rows):
 
 
 def build_master(tables, manifest, faker):
-    """Return {file stem: rows}: one distributor table and one product table per area."""
     sources = {clean(item["code"]): item["source"] for item in manifest}
     head, *rows = tables["masterdata_distributor.xlsx"][0][1]
     rows = [r for r in rows if r[4] and clean(r[4]) in sources]
@@ -472,9 +454,6 @@ def build_master(tables, manifest, faker):
 
 
 def build_customers(tables, manifest, faker):
-    """The known customers that appear in the raw files, with fake numbers and names and their real channel.
-
-    Must run after the raw files: a store that is in both gets the fake it already has."""
     listed = defaultdict(list)
     for _, rows in tables["masterdata_customers.xlsx"]:
         for r in rows[1:]:
@@ -516,7 +495,7 @@ def _product_row(row, known_names, by_type, faker):
 
 
 class RunError(Exception):
-    """Safe to print: holds a source code and a kind of problem, never a real value or file name."""
+    pass
 
 
 MASTER_FILES = ["masterdata_distributor.xlsx", "masterdata_products.xlsx", "masterdata_customers.xlsx",
@@ -540,7 +519,6 @@ def describe(e):
 
 @contextmanager
 def guard(label):
-    """Turn any error into a message without its text, which may quote a real cell."""
     try:
         yield
     except RunError:
@@ -614,7 +592,6 @@ def _invoice_dates(rows, layout):
 
 
 def _build(private, manifest, tables, key, index):
-    """Return ({relative path: (kind of file, rows)}, faker), printing the row counts per source."""
     faker = Faker(key, index, private)
     dates = []
     for item in manifest:
@@ -669,7 +646,6 @@ def _write(root, outputs):
 
 
 def _differences(old_root, new_root):
-    """Count cells that differ between two output trees."""
     def load(root):
         cells = {}
         for folder in OUTPUT_DIRS:
@@ -684,7 +660,6 @@ def _differences(old_root, new_root):
 
 
 def _publish(staging, repo):
-    """Swap in the new folders; put the old ones back if anything fails."""
     done = []
     try:
         for folder in OUTPUT_DIRS:

@@ -1,4 +1,3 @@
-"""Run one source through every step."""
 from anonymize.anonymize import RunError, guard, is_blank
 from anonymize.layouts import LAYOUTS
 from pipeline.check import SourceResult, raw_value
@@ -10,7 +9,6 @@ FILE_PCS = {"L02": 25, "L20": 7}  # columns that already hold the quantity in pi
 
 
 def try_source(item, matcher, distributors):
-    """Return the error instead of raising it, so that one run names every broken source."""
     try:
         return run_source(item, matcher, distributors)
     except RunError as e:
@@ -18,7 +16,6 @@ def try_source(item, matcher, distributors):
 
 
 def run_source(item, matcher, distributors):
-    """Turn one raw file into output rows, dropped rows and issues."""
     source = read_source(item)
     layout, rows, numbers, dropped, issues, seen, no_unit = LAYOUTS[item.layout], [], [], [], [], set(), []
     own_columns = [c for c in layout.roles if (layout.header[c] or "").strip(". ").upper() != "NO"]

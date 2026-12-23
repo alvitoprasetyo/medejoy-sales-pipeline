@@ -1,4 +1,3 @@
-"""The dashboard page: what it says, what it must not say, and the command that writes it."""
 import csv
 import json
 import re
@@ -23,7 +22,6 @@ SECTION = re.compile(r'<section data-source="(D\d\d)".*?</section>', re.S)
 
 
 def render(numbers):
-    """The English page, which most tests read."""
     return english(render_page(numbers))
 
 
@@ -73,7 +71,6 @@ def test_every_distributor_shows_its_own_amounts(repo_data, sections):
 
 
 def test_revenue_is_only_shown_against_a_target(page, repo_data):
-    """Every distributor has its own secret price factor, so amounts are never ranked, and the total says so."""
     body = SECTION.sub("", page).split('id="cube"')[0]
     dpp = repo_data.sales.groupby("area")["dpp"].sum()
     assert set(re.findall(r"Rp [\d.,]+ \w+", body)) == {
@@ -114,7 +111,6 @@ def test_every_step_says_the_data_is_disguised(page):
 
 
 def test_every_text_has_english(source_page, repo_data):
-    """Run "python -m dashboard" to see the texts to add to dashboard/english.py."""
     flavors = repo_data.sales["flavor"].dropna().unique()
     assert untranslated(source_page, flavors) == []
     changed = source_page.replace("Lewati ke isi", "Langsung ke isi").replace('say("miliar")', 'say("milyar")')
@@ -175,7 +171,6 @@ def test_no_leak_patterns(page):
 
 
 def test_nothing_is_loaded_from_outside(page):
-    """Except the two web fonts. Offline the page falls back to system fonts. The link to the code loads nothing."""
     page = page.replace('<a href="https://github.com/alvitoprasetyo/medejoy-sales-pipeline">', "")
     assert (REPO / "docs" / "favicon.ico").exists()
     page = page.replace('<link rel="icon" href="favicon.ico">', "")  # a file beside the page
@@ -240,7 +235,6 @@ def test_unknown_product_is_a_message_and_keeps_the_page(tmp_path, monkeypatch, 
 
 
 def test_committed_page_is_current(page, other):
-    """Run "python -m dashboard" after the pipeline or the page changes."""
     assert (REPO / "docs" / "index.html").read_text(encoding="utf-8") == page
     assert (REPO / "docs" / "id.html").read_text(encoding="utf-8") == other
 

@@ -1,7 +1,3 @@
-"""Column layouts of the raw files: where the header is and what each column holds.
-
-Columns without a role are blanked. Nothing here identifies a distributor.
-"""
 import re
 from dataclasses import dataclass, field
 
@@ -9,8 +5,6 @@ REPORT = "Laporan Penjualan"
 
 
 class LayoutError(Exception):
-    """The message holds column numbers only, never cell content."""
-
     def __init__(self, col):
         super().__init__(f"judul kolom {col} tidak cocok" if col is not None else "baris judul tidak ada")
 
@@ -40,7 +34,6 @@ class Layout:
 
 
 def find_headers(layout, rows):
-    """Return the position of every header row; the first one must match exactly."""
     if layout.header_row is None:
         return []
     if len(rows) <= layout.header_row:
@@ -58,7 +51,6 @@ def _same(want, got):
 
 
 def _roles(text, extra=()):
-    """Parse "0 date, 3-5 7 money" into {0: "date", 3: "money", ...}."""
     out = dict(extra)
     for part in text.split(","):
         *cols, role = part.split()

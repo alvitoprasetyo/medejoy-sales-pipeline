@@ -1,4 +1,3 @@
-"""Load a data folder and split every raw row into data or dropped."""
 import csv
 import json
 from dataclasses import dataclass
@@ -52,7 +51,6 @@ class Source:
 
 
 def load_folder(root):
-    """Read raw/, master/ and product_rules.json."""
     root = Path(root)
     with guard("manifest.csv"):
         with (root / "raw" / "manifest.csv").open(encoding="utf-8-sig", newline="") as f:
@@ -85,7 +83,6 @@ def load_folder(root):
 
 
 def _channels(records):
-    """Return distributor -> {("number", code) or ("name", store): channel}. The first line of a customer counts."""
     out = {}
     for r in records:
         if is_blank(r["channel"]):

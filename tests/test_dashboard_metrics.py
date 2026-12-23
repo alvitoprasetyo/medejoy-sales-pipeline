@@ -1,4 +1,3 @@
-"""Dashboard numbers: small made-up tables for behavior, the repo data for agreement with the CSV."""
 import csv
 from collections import defaultdict
 from decimal import Decimal
@@ -141,7 +140,6 @@ def repo():
 
 @pytest.fixture(scope="module")
 def by_hand():
-    """Totals per distributor name, added up without pandas and without metrics.py."""
     totals, customers = defaultdict(lambda: defaultdict(Decimal)), defaultdict(set)
     with SALES.open(encoding="utf-8", newline="") as f:
         for row in csv.DictReader(f):

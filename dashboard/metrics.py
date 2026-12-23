@@ -1,4 +1,3 @@
-"""Numbers for the dashboard, read from the files the pipeline wrote. No pipeline rule is repeated here."""
 import re
 from collections import Counter
 from pathlib import Path
@@ -96,27 +95,23 @@ def _preview(path, source):
 
 
 def output_row(data, source, number):
-    """The sales row that came out of one raw row. The pipeline keeps the order of the file."""
     dropped = data.dropped[data.dropped["source"] == source]["row"]
     return data.sales[data.sales["source"] == source].iloc[number - 1 - int((dropped < number).sum())]
 
 
 def far_prices(data) -> list:
-    """(sales row, first raw row, price per piece, median) of every row the pipeline flagged."""
     found = data.issues[data.issues["issue"] == FAR_PRICE]
     return [(output_row(data, i.source, i.first_row), i.first_row, *map(float, re.findall(r"[\d.]+", i.example)))
             for i in found.itertuples()]
 
 
 def channels(sales) -> list:
-    """(channel, customers, rows), new stores last. Codes are only unique per distributor."""
     table = sales.groupby("channel").apply(
         lambda rows: (rows.groupby(["source", "customer_number"]).ngroups, len(rows)), include_groups=False)
     return sorted(((name, *counts) for name, counts in table.items()), key=lambda c: (c[0] == NEW_STORE, -c[1]))
 
 
 def new_stores(sales) -> list:
-    """(area, new stores, their units after returns). A store that only returned goods counts too."""
     rows = sales[sales["channel"] == NEW_STORE].groupby("area")
     return [(area, r.groupby(["source", "customer_number"]).ngroups, int(r["qty_pcs"].sum())) for area, r in rows]
 
@@ -128,7 +123,6 @@ def units(sales) -> Units:
 
 
 def _recording_returns(sales):
-    """Rows of the distributors whose file has returns; for the others 0% would be a guess."""
     return sales[sales["source"].isin(sales.loc[sales["type"] == "R", "source"])]
 
 
@@ -138,7 +132,6 @@ def return_rate(sales) -> float | None:
 
 
 def products(sales) -> pd.DataFrame:
-    """One line per weight and flavor. Deduction rows have no flavor and no units, so groupby leaves them out."""
     keys = ["weight_gram", "flavor"]
     sold = sales[sales["type"] == "I"]
     known = _recording_returns(sales)
@@ -156,17 +149,12 @@ def products(sales) -> pd.DataFrame:
 
 
 def outlets(sales) -> tuple[int, int]:
-    """(outlets that bought anything, outlets that bought the focus pack size). Codes are only unique per distributor."""
     bought = sales[(sales["type"] == "I") & sales["flavor"].notna()]
     return tuple(int(rows.groupby(["source", "customer_number"]).ngroups)
                  for rows in (bought, bought[bought["weight_gram"] == FOCUS_WEIGHT]))
 
 
 def cube(sales) -> dict:
-    """What the filters need, per distributor. sold is None where the product was only returned.
-    rows has one line per weight, flavor and channel. new holds the row positions of each new store.
-    outlets counts the outlets behind each set of products bought (as row positions), so no outlet is named.
-    deductions is the value of rows without a product."""
     result, keys = {}, ["weight_gram", "flavor", "channel"]
     for source, rows in sales.groupby("source"):
         by_type = rows.pivot_table(index=keys, columns="type", values="qty_pcs", aggfunc="sum")

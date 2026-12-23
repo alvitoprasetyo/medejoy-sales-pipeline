@@ -1,4 +1,3 @@
-"""Shared fixtures. All data here is made up."""
 import json
 from datetime import datetime, timedelta
 
@@ -59,7 +58,6 @@ def _l20_row(i, source):
 
 @pytest.fixture
 def private(tmp_path):
-    """A complete private folder with three small made-up sources."""
     folder = tmp_path / "private"
     raw = folder / "mentah" / "jateng"
     raw.mkdir(parents=True)

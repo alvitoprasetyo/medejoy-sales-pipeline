@@ -1,8 +1,3 @@
-"""One rule per layout: which columns hold quantity, value and tax.
-
-Columns count from 0. dpp = value without tax. gross = value before discount, without tax;
-None when it follows from the discount text and the product (see enrich).
-"""
 import hashlib
 import math
 import re
@@ -30,12 +25,10 @@ ALT_VALUE = 39  # L15, second column order
 
 
 def value_of(cells, layout_name, alt=False):
-    """Money of a raw row, 0 when its value column holds no number."""
     return number(cells[ALT_VALUE if alt else SOURCE_VALUE[layout_name].column]) or 0.0
 
 
 def number(v):
-    """Return a float, or None when v is not one clear number."""
     if is_number(v):
         return float(v)
     text = str(v or "").strip()
@@ -49,7 +42,6 @@ def number(v):
 
 
 def standardize(row, layout_name):
-    """Return the standard record of a data row, or the reason to drop it."""
     layout, cells = LAYOUTS[layout_name], row.cells
 
     def num(c, v=None):
@@ -78,7 +70,6 @@ def standardize(row, layout_name):
 
 
 def _field(layout, cells, field):
-    """Return the text of a field; a product spread over several columns is joined."""
     found, present = [], False
     for c, role in layout.roles.items():
         if field not in Layout.fields(role):
@@ -109,12 +100,10 @@ def _date(layout, cells, col, row_number):
 
 
 def _incl(value):
-    """Split a value that includes tax into (dpp, vat)."""
     return value / INCL, value - value / INCL
 
 
 def _strip_or_pcs(product):
-    """Strips ("renceng") are counted per pack, everything else per piece."""
     return "PACK" if "RENCENG" in str(product).upper() else "PCS"
 
 

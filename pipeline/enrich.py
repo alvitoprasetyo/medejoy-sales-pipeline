@@ -1,4 +1,3 @@
-"""Match products, convert units to pieces and build the 24 output columns."""
 import math
 import re
 from collections import Counter, defaultdict
@@ -31,8 +30,6 @@ class Product:
 
 
 class Matcher:
-    """Find the product behind a messy name. All words and weights come from product_rules.json."""
-
     def __init__(self, rules, products_by_area):
         self.price_marks = [re.compile(p) for p in rules["price_marks"]]
         self.patterns = [(re.compile(rf"(?<!\d)(?:{pack})(?!\d)"), int(grams)) for pack, grams in rules["patterns"]]
@@ -79,7 +76,6 @@ class Matcher:
         return next((self.weights[int(n)] for n in re.findall(r"\d+", text) if len(n) < 4 and int(n) in self.weights), None)
 
     def _flavor(self, text):
-        """The flavor written first wins, for example CHEESE in "CHEESE 100GR 48/ROASTED"."""
         found = [(m.start(), flavor) for pattern, flavor in self.flavors if (m := pattern.search(text))]
         return min(found)[1] if found else None
 
@@ -89,7 +85,6 @@ def _most(rows, field):
 
 
 def enrich(rec, item, matcher, distributors):
-    """Return the output row and its problems as (kind, example) pairs."""
     issues = []
     product = matcher.match(rec["raw_product"])
     if product is None or product.code is None:
@@ -119,7 +114,6 @@ def enrich(rec, item, matcher, distributors):
 
 
 def _pieces(qty, unit, product, issues):
-    """Return (standard unit, quantity in pieces)."""
     uom = UNITS.get(clean(unit))
     if uom is None:
         issues.append(("satuan tidak dikenal", unit or "(kosong)"))
@@ -133,9 +127,6 @@ def _pieces(qty, unit, product, issues):
 
 
 def cartons_by_price(rows, matcher):
-    """Rows counted per pack only because their file has no unit: one that costs a full carton is a carton.
-
-    Changes those rows and returns them. The money stays the same."""
     sizes = {p.code: p for p in matcher.products.values()}
     priced = defaultdict(list)
     for row in rows:
@@ -155,7 +146,6 @@ def cartons_by_price(rows, matcher):
 
 
 def _undo_discount(dpp, qty, disc, product, issues):
-    """Value before discount. "#N+P" = N rupiah per carton with tax, then P percent."""
     if is_blank(disc) or not qty:
         return dpp
     price = dpp / qty
@@ -173,5 +163,4 @@ def _money(v):
 
 
 def _tidy(v):
-    """Whole numbers without ".0"; also turns -0.0 into 0."""
     return int(v) if v is not None and math.isfinite(v) and v == int(v) else v

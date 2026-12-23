@@ -1,4 +1,3 @@
-"""python -m pipeline: raw files in, standard sales tables and a quality report out."""
 import argparse
 import csv
 import shutil
@@ -24,7 +23,6 @@ def _write_csv(path, header, rows):
 
 
 def _swap(new, target):
-    """Replace a folder; the old one stays when a file in it is open."""
     old = target.with_name(target.name + ".old")
     if old.exists():
         shutil.rmtree(old)

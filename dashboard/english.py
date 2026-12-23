@@ -1,10 +1,3 @@
-"""Both pages come from one page with Indonesian texts: template.html, render.py and metrics.py.
-
-To change an Indonesian text, edit it there. Then change the same text on the left below, and its English on the right.
-A text is looked up with its numbers, months, source codes and distributor names taken out: "31 file" is "{0} file".
-"{1:customer|customers}" is the number followed by the word that fits it.
-"python -m dashboard" names the texts without English. Data cells are marked translate="no".
-"""
 import re
 from calendar import month_name
 
@@ -364,7 +357,6 @@ product_code, product_name, packaging, weight_gram, flavor""".replace("\n", "|")
 
 
 def _local(match):
-    """One number, month or list of distributors the Indonesian way."""
     text = match[0]
     if text in MONTHS:
         return MONTHS[text]
@@ -374,7 +366,6 @@ def _local(match):
 
 
 def indonesian(page: str) -> str:
-    """The rendered page with its numbers and months in Indonesian. The texts already are."""
     return re.sub(f"({CODE})|{TEXT}", lambda m: m[0] if m[1] else VALUE.sub(_local, m[0]), page, flags=re.S)
 
 
@@ -407,14 +398,12 @@ def _translate(page, missing):
 
 
 def english(page: str) -> str:
-    """The rendered page in English. A text without English stays Indonesian, see untranslated."""
     return (_translate(page, set()).replace('<html lang="id">', '<html lang="en">')
             .replace('href="id.html" aria-current="true"', 'href="id.html"')
             .replace('href="index.html"', 'href="index.html" aria-current="true"'))
 
 
 def untranslated(page: str, flavors) -> list:
-    """Texts of the page that have no English yet, with their numbers as {0}."""
     missing = set()
     _translate(page, missing)
     flavors = "|".join(re.escape(f.capitalize()) for f in flavors)

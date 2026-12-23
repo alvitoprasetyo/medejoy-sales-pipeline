@@ -1,4 +1,3 @@
-"""Find real identities in the public repo. Reports locations and kinds, never values."""
 import argparse
 import csv
 import json
@@ -62,8 +61,6 @@ def _weights(grams):
 
 
 class Index:
-    """Search structure for {"texts", "strict", "flavors", "weights"}, all optional."""
-
     def __init__(self, identities):
         self.strict = _any_word([clean(w) for w in identities.get("strict", ())])
         self.flavors = _any_word([clean(w) for w in identities.get("flavors", ())])
@@ -81,7 +78,6 @@ class Index:
         self._cache = {}
 
     def find(self, text, cell):
-        """Return the kinds of identity in text. cell: text is a value in a data file."""
         key = (text, cell)
         if key not in self._cache:
             self._cache[key] = self._find(text, cell)
@@ -118,7 +114,6 @@ class Index:
 
 
 def collect(manifest, tables, private, layouts=LAYOUTS):
-    """Gather every real text from the private tables, minus the reviewed public words."""
     words = {clean(w): v for w, v in private["words"].items()}
     public_words = {t for w, v in words.items() for t in tokens(w if v == "=" else v)} | {"X", *UNITS, *MONTHS}
     # compared by words, like the phrase search: "KD_BARANG" and "KD BARANG" are the same title
@@ -227,7 +222,7 @@ OUTPUT_AMOUNTS = set("""year month weight_gram qty qty_pcs unit_price discount d
 
 
 class CheckError(Exception):
-    """Safe to print: never holds a real value."""
+    pass
 
 
 class Finding(NamedTuple):
@@ -237,7 +232,6 @@ class Finding(NamedTuple):
 
 
 def scan(root, index, skip=()):
-    """Search every file under root; skip holds relative folders to leave out."""
     root, findings = Path(root), []
     layouts = _output_layouts(root)
     number = 0
@@ -339,7 +333,6 @@ def _scan_zip(path, index):
 
 
 def load_index(private_dir):
-    """Read identities.json, refusing one that is older than the files it was built from."""
     path = Path(private_dir) / "identities.json"
     if not path.exists():
         raise CheckError("identities.json belum ada, jalankan anonymize dulu")
