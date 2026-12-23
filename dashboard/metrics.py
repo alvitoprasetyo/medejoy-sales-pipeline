@@ -1,30 +1,58 @@
 """Numbers for the dashboard, read from the files the pipeline wrote. No pipeline rule is repeated here."""
+import re
+from collections import Counter
 from pathlib import Path
 from typing import NamedTuple
 
 import pandas as pd
 
-VAT_NOTE = "Prices are assumed to include 11% VAT. The source file has no column that confirms it."
-STORE_NOTE = "The file has no customer code, so customers are identified by store name. Stores that share a name count as one."
+from anonymize.excel_io import read_sheets
+
+VAT_NOTE = "Harga dianggap sudah termasuk PPN 11%. File sumbernya tidak punya kolom yang memastikannya."
+STORE_NOTE = "File ini tidak punya kode pelanggan, jadi pelanggan dikenali dari nama toko. Toko dengan nama sama dihitung satu."
 ASSUMED_VAT = ("D03", "D05", "D10", "D11", "D12", "D17", "D20", "D23", "D28")
 NAME_AS_CUSTOMER = ("D12", "D16", "D28")
+FOCUS_WEIGHT = 54  # the pack size whose reach is a headline number
+REVENUE_TARGETS = {"Balnus": 3e9, "Jateng": 4e9, "Jatim": 5e9}  # rupiah before VAT
+REACH_TARGET = 0.50  # share of active outlets that buy the focus pack size
 UNDELIVERED = "belum Terkirim, tetap dihitung"
+FAR_PRICE = "harga per pcs jauh dari median"
+NEW_STORE = "kosong"  # the channel of a customer that is not in the customer list
 
-# the quality report is written in Indonesian; a text without a translation is shown as it is
+# clearer names for the words in the quality report; a word that is not listed is shown as it is
 REASONS = {
-    "judul": "Titles and headers",
-    "kosong": "Blank rows",
-    "total": "Total lines",
-    "section": "Section labels",
-    "qty dan nilai nol": "Zero quantity and zero value",
+    "judul": "Judul dan header",
+    "kosong": "Baris kosong",
+    "total": "Baris total",
+    "section": "Label bagian",
+    "baris kembar": "Baris kembar",
+    "qty dan nilai nol": "Jumlah dan nilai nol",
 }
 ISSUES = {
-    "baris kembar": "Identical rows, kept",
-    UNDELIVERED: "Not yet delivered, still counted",
-    "harga per pcs jauh dari median": "Unit price far from the median",
-    "nama salesman kosong": "Missing salesperson name",
-    "net berbeda dari kolom net di file": "Net amount differs from the file's own net column",
+    UNDELIVERED: "Belum terkirim, tetap dihitung",
+    FAR_PRICE: "Harga satuan jauh dari median",
+    "satuan diubah ke karton karena harganya": "Satuan diubah ke karton, karena harganya harga karton",
+    "nama salesman kosong": "Nama salesman kosong",
 }
+
+
+# raw rows and columns shown on the page, counted as in the sheet: rows from 1, columns from 0.
+# Columns with long codes are left out: a long digit run could equal a real code in the leak check.
+PREVIEWS = {
+    "D12": ((1, 2, 3, 4, 5, 6, 7, 8), (0, 3, 5, 7, 9, 11, 13)),
+    "D02": ((1, 2, 3, 4, 5, 6), (2, 7, 10, 17, 21, 23, 24, 39, 40)),
+    "D30": ((5, 6, 7, 8, 9, 10, 12, 26), (1, 5, 9, 13, 15, 17, 19, 21, 25, 29)),
+    "D10": ((1, 2, 3, 4, 5, 6, 7), (0, 3, 5, 8, 9, 10, 11, 13, 35)),
+}
+
+
+class Preview(NamedTuple):
+    source: str
+    file: str
+    height: int
+    width: int
+    columns: tuple
+    rows: list  # (row number, cells)
 
 
 class Data(NamedTuple):
@@ -32,6 +60,7 @@ class Data(NamedTuple):
     reconciliation: pd.DataFrame
     dropped: pd.DataFrame
     issues: pd.DataFrame
+    previews: tuple = ()
 
 
 class Units(NamedTuple):
@@ -49,8 +78,47 @@ def load(root: Path) -> Data:
     sales["source"] = sales["distributor"].map(dict(zip(manifest["distributor"], manifest["source"])))
     if sales["source"].isna().any():
         raise ValueError("sales-all.csv has a distributor that is not in raw/manifest.csv")
+    unknown = int((sales["flavor"].isna() & (sales["qty"] != 0)).sum())  # a price deduction has quantity 0
+    if unknown:
+        raise ValueError(f"{unknown:,} {'row has' if unknown == 1 else 'rows have'} an unknown product. See data/output/quality/issues.csv, "
+                         'complete data/master or data/product_rules.json and run "python -m pipeline" again.')
+    raw = sorted((r for r in manifest.itertuples() if r.source in PREVIEWS), key=lambda r: list(PREVIEWS).index(r.source))
     return Data(sales, *(pd.read_csv(output / "quality" / f"{name}.csv")
-                         for name in ("reconciliation", "dropped_rows", "issues")))
+                         for name in ("reconciliation", "dropped_rows", "issues")),
+                previews=tuple(_preview(root / "raw" / r.file, r.source) for r in raw))
+
+
+def _preview(path, source):
+    numbers, columns = PREVIEWS[source]
+    rows = read_sheets(path)[0][1]
+    return Preview(source, path.name, len(rows), max(map(len, rows)), columns,
+                   [(n, [rows[n - 1][c] if c < len(rows[n - 1]) else None for c in columns]) for n in numbers])
+
+
+def output_row(data, source, number):
+    """The sales row that came out of one raw row. The pipeline keeps the order of the file."""
+    dropped = data.dropped[data.dropped["source"] == source]["row"]
+    return data.sales[data.sales["source"] == source].iloc[number - 1 - int((dropped < number).sum())]
+
+
+def far_prices(data) -> list:
+    """(sales row, first raw row, price per piece, median) of every row the pipeline flagged."""
+    found = data.issues[data.issues["issue"] == FAR_PRICE]
+    return [(output_row(data, i.source, i.first_row), i.first_row, *map(float, re.findall(r"[\d.]+", i.example)))
+            for i in found.itertuples()]
+
+
+def channels(sales) -> list:
+    """(channel, customers, rows), new stores last. Codes are only unique per distributor."""
+    table = sales.groupby("channel").apply(
+        lambda rows: (rows.groupby(["source", "customer_number"]).ngroups, len(rows)), include_groups=False)
+    return sorted(((name, *counts) for name, counts in table.items()), key=lambda c: (c[0] == NEW_STORE, -c[1]))
+
+
+def new_stores(sales) -> list:
+    """(area, new stores, their units after returns). A store that only returned goods counts too."""
+    rows = sales[sales["channel"] == NEW_STORE].groupby("area")
+    return [(area, r.groupby(["source", "customer_number"]).ngroups, int(r["qty_pcs"].sum())) for area, r in rows]
 
 
 def units(sales) -> Units:
@@ -87,12 +155,45 @@ def products(sales) -> pd.DataFrame:
     return table[[*keys, "net_pcs", "share", "distributors", "return_rate"]]
 
 
+def outlets(sales) -> tuple[int, int]:
+    """(outlets that bought anything, outlets that bought the focus pack size). Codes are only unique per distributor."""
+    bought = sales[(sales["type"] == "I") & sales["flavor"].notna()]
+    return tuple(int(rows.groupby(["source", "customer_number"]).ngroups)
+                 for rows in (bought, bought[bought["weight_gram"] == FOCUS_WEIGHT]))
+
+
+def cube(sales) -> dict:
+    """What the filters need, per distributor. sold is None where the product was only returned.
+    rows has one line per weight, flavor and channel. new holds the row positions of each new store.
+    outlets counts the outlets behind each set of products bought (as row positions), so no outlet is named.
+    deductions is the value of rows without a product."""
+    result, keys = {}, ["weight_gram", "flavor", "channel"]
+    for source, rows in sales.groupby("source"):
+        by_type = rows.pivot_table(index=keys, columns="type", values="qty_pcs", aggfunc="sum")
+        by_type = by_type.reindex(columns=list("IRB"))
+        dpp = rows.groupby(keys)["dpp"].sum()
+        place = {product: i for i, product in enumerate(by_type.index)}
+        bought = rows[(rows["type"] == "I") & rows["flavor"].notna()]
+        baskets = Counter(tuple(sorted({place[p] for p in zip(*(b[k] for k in keys))}))
+                          for _, b in bought.groupby("customer_number"))
+        new = rows[rows["channel"] == NEW_STORE].groupby("customer_number")
+        result[source] = {
+            "name": rows["distributor"].iloc[0], "area": rows["area"].iloc[0], "records": bool((rows["type"] == "R").any()),
+            "rows": [(int(p.Index[0]), p.Index[1], None if pd.isna(p.I) else int(p.I),
+                      0 if pd.isna(p.R) else int(-p.R), 0 if pd.isna(p.B) else int(p.B),
+                      round(dpp[p.Index]), p.Index[2]) for p in by_type.itertuples()],
+            "outlets": sorted(baskets.items()),
+            "new": [sorted({place[p] for p in zip(*(b[k] for k in keys)) if p in place}) for _, b in new],
+            "deductions": round(rows.loc[rows["flavor"].isna(), "dpp"].sum())}
+    return result
+
+
 def _notes(data, source):
     late = data.issues[(data.issues["issue"] == UNDELIVERED) & (data.issues["source"] == source)]["rows"].sum()
     return [text for applies, text in (
         (source in ASSUMED_VAT, VAT_NOTE),
         (source in NAME_AS_CUSTOMER, STORE_NOTE),
-        (late, f"{late:,} rows were not yet delivered or were cancelled. They are counted as sales."),
+        (late, f"{late:,} baris belum terkirim atau dibatalkan. Semuanya tetap dihitung sebagai penjualan."),
     ) if applies]
 
 
@@ -103,6 +204,7 @@ def distributor(data: Data, source: str) -> dict:
     dpp_sold = float(sold["dpp"].sum())
     return {
         "source": source,
+        "name": rows["distributor"].iloc[0],
         "area": rows["area"].iloc[0],
         "rows": len(rows),
         "customers": rows["customer_number"].nunique(),

@@ -6,7 +6,7 @@ import pytest
 from conftest import HEADER, KEY, SAMPLE, data_row
 
 from anonymize.anonymize import (
-    build_master, classify, disc, money, pick_factor, pick_shift, shift_date, swap_cities, transform)
+    build_customers, build_master, classify, disc, money, pick_factor, pick_shift, shift_date, swap_cities, transform)
 from anonymize.layouts import LAYOUTS, Layout, LayoutError, find_headers
 
 
@@ -14,6 +14,18 @@ def test_header_mismatch_reports_column_not_value():
     with pytest.raises(LayoutError) as e:
         find_headers(LAYOUTS["L20"], [["Tanggal", "RAHASIA"]])
     assert "kolom 1" in str(e.value) and "RAHASIA" not in str(e.value)
+
+
+def test_customer_list_with_name_and_address_in_one_cell(faker):
+    lay = LAYOUTS["L22"]
+    sale = [None] * len(lay.header)
+    sale[7], sale[9], sale[11], sale[13] = "TOKO QZX /JL ABC/", "P", 1, 5
+    item = {"source": "D12", "layout": "L22", "file": "f", "code": "x", "principal_match": "", "customer_dist": "Uji"}
+    tables = {"f": [("S", [[None] * len(lay.header)] * lay.header_row + [list(lay.header), sale])],
+              "masterdata_customers.xlsx": [("jatim", [["DIST"], ["UJI", None, "TOKO QZX /JL ABC/", None, "NKA"],
+                                                       ["UJI", None, "TOKO WVY /JL ABC/", None, "GT"]])]}
+    _, *rows = build_customers(tables, [item], faker)
+    assert [r[1:] for r in rows] == [[None, faker.name("TOKO QZX"), "NKA"]]
 
 
 def test_missing_header_row_is_reported():

@@ -8,7 +8,7 @@ from pipeline.enrich import COLUMNS
 from pipeline.read import Dropped, Row, Source
 
 GOOD = dict(zip(COLUMNS, [
-    "Jateng", "CV. A", "C1", "KOTA A", "DISTRIK A", "BUDI", date(2025, 4, 1), 2025, 4, "SAL-100",
+    "Jateng", "CV. A", "C1", "GT", "KOTA A", "DISTRIK A", "BUDI", date(2025, 4, 1), 2025, 4, "SAL-100",
     "MEDEJOY SALTED 100 GR", "POUCH", 100, "SALTED", 2, "PCS", 2, 55, 10, 100, 11, 111, "I"]))
 
 
@@ -70,6 +70,12 @@ def test_file_total_differs_fails():
     assert not ok and "baris total di file tidak cocok" in found
 
 
+def test_repeated_row_is_part_of_the_file_total():
+    drop = Dropped(9, "baris kembar", 111.0)
+    assert problems(result(dropped=[drop], raw=333, total=333))[0]
+    assert not problems(result(dropped=[drop], raw=333, total=222))[0]
+
+
 def test_unknown_row_with_money_fails():
     ok, found = problems(result(dropped=[Dropped(9, "tidak dikenal, ada nilai uang", 5.0)], raw=227))
     assert not ok and "baris tidak dikenal memuat nilai uang" in found
@@ -80,7 +86,9 @@ def test_unknown_row_with_money_fails():
 def test_reported_without_failing():
     far = [GOOD | {"customer_number": f"C{i}"} for i in range(5)] + [
         GOOD | {"customer_number": "X", "unit_price": 550, "dpp": 1090, "vat": 119.9, "net_price": 1209.9}]
-    assert problems(result(far)) == (True, {"harga per pcs jauh dari median"})
+    issue, = check([result(far)]).issues.to_dict("records")
+    assert (issue["issue"], issue["example"], issue["first_row"]) == (
+        "harga per pcs jauh dari median", "550.00 per pcs, median 55.00", 7)
     assert problems(result([GOOD | {"vat": 5, "net_price": 105}])) == (True, {"PPN bukan 0 atau 11%"})
     assert problems(result([GOOD | {"vat": 0, "net_price": 100}])) == (True, set())
     assert problems(result(issues=[("produk tidak dikenal", "KERIPIK", 7)])) == (True, {"produk tidak dikenal"})

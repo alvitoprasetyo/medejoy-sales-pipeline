@@ -4,11 +4,12 @@ from pathlib import Path
 
 import pytest
 
-from pipeline.enrich import COLUMNS, Matcher, enrich
+from pipeline.enrich import COLUMNS, Matcher, cartons_by_price, enrich
 from pipeline.read import Item
 
 RULES = json.loads((Path(__file__).parents[1] / "data" / "product_rules.json").read_text(encoding="utf8"))
-SHOP = {"D05": {"distributor": "CV. A", "city": "KOTA A", "sales_district": "DISTRIK A"}}
+SHOP = {"D05": {"distributor": "CV. A", "city": "KOTA A", "sales_district": "DISTRIK A",
+                "channels": {("number", "C1"): "GT", ("name", "TOKO QZX"): "MTI"}}}
 
 
 def master(code, weight, flavor, crt=48, pack="-", name=None):
@@ -38,7 +39,7 @@ def test_match(text, key):
 
 
 def record(**change):
-    base = {"customer_number": "C1", "salesman_name": "BUDI", "date": date(2025, 4, 1), "status": None, "disc": None,
+    base = {"customer_number": "C1", "store": "TOKO A", "salesman_name": "BUDI", "date": date(2025, 4, 1), "status": None, "disc": None,
             "raw_product": "SNACK MEDEJOY SALTED 100GR", "qty": 2.0, "unit": "PCS", "gross": 110.0, "dpp": 100.0,
             "vat": 11.0}
     return base | change
@@ -47,7 +48,7 @@ def record(**change):
 def run(**change):
     item = Item("D05", "jateng", None, "L11", "")
     out, issues = enrich(record(**change), item, MATCHER, SHOP)
-    assert list(out) == COLUMNS and len(COLUMNS) == 23
+    assert list(out) == COLUMNS and len(COLUMNS) == 24
     assert (out["qty"] * (out["unit_price"] or 0) - out["discount"]) == pytest.approx(out["dpp"], abs=.01)
     assert out["dpp"] + out["vat"] == pytest.approx(out["net_price"], abs=.01)
     return out, [kind for kind, _ in issues]
@@ -57,8 +58,14 @@ def test_plain_row():
     out, issues = run()
     assert issues == []
     assert out == dict(zip(COLUMNS, [
-        "Jateng", "CV. A", "C1", "KOTA A", "DISTRIK A", "BUDI", date(2025, 4, 1), 2025, 4, "SAL-100 GR",
+        "Jateng", "CV. A", "C1", "GT", "KOTA A", "DISTRIK A", "BUDI", date(2025, 4, 1), 2025, 4, "SAL-100 GR",
         "MEDEJOY SALTED 100 GR", "POUCH", 100, "SALTED", 2, "PCS", 2, 55, 10, 100, 11, 111, "I"]))
+
+
+def test_channel_by_number_then_name_else_new_store():
+    assert run(store="TOKO QZX")[0]["channel"] == "GT"
+    assert run(customer_number="C9", store="Toko  qzx")[0]["channel"] == "MTI"
+    assert run(customer_number="C9")[0]["channel"] == "kosong"
 
 
 def test_one_code_per_product_across_areas():
@@ -86,6 +93,19 @@ def test_pack_of_product_without_packs_is_pcs():
     out, issues = run(unit="PACK")
     assert (out["uom"], out["qty_pcs"], issues) == ("PCS", 2, [])
     assert run(unit="PACK/CRT")[0]["uom"] == "CRT"
+
+
+def test_pack_at_a_carton_price_is_a_carton():
+    matcher = Matcher(RULES, {"jateng": [master("A", "24 GR", "ORIGINAL", 36, 6)]})
+
+    def row(qty, price):
+        return {"product_code": "A", "uom": "PACK", "qty": qty, "unit_price": price, "qty_pcs": qty * 6}
+
+    rows = [row(1, 10), row(2, 10), row(-1, 60), row(1, 45), row(1, 10)]
+    assert cartons_by_price(rows, matcher) == [rows[2]]
+    assert [(r["uom"], r["qty_pcs"]) for r in rows] == [
+        ("PACK", 6), ("PACK", 12), ("CRT", -36), ("PACK", 6), ("PACK", 6)]
+    assert rows[2]["unit_price"] == 60
 
 
 def test_unknown_unit_keeps_row_and_is_reported():

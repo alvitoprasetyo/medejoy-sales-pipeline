@@ -1,197 +1,900 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sales data from $sources distributors, $period</title>
+<title>MEDEJOY</title>
+<link rel="icon" href="favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
-/* Look: the carbon-copy sales slip these files began as. Blue is the ink of what was sold,
-   pink the second sheet, used only for what came back. DIN-style type because it is the lettering of printed forms. */
+/* Look: ui-design-example.html. Dials: ENERGY 2, RHYTHM 2, MOTION 1.
+   The viridis scale runs along the four data steps, dark for raw data to bright for the result: a color says where you are.
+   Yellow is only ever the one sale followed from file to table, like a marker pen on paper.
+   Charts use one teal, because every bar measures the same thing. Inter for its even table figures.
+   White cards on grey separate the blocks. They have an edge and no shadow, since nothing floats. */
 :root {
-  color-scheme: light dark;
-  --paper: rgb(248 249 253);
-  --ink: rgb(27 32 66);
-  --quiet: rgb(84 90 122);
-  --rule: rgb(208 212 230);
-  --track: rgb(229 232 244);
-  --sold: rgb(52 78 190);
-  --returned: rgb(200 50 110);
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: rgb(20 23 42);
-    --ink: rgb(232 235 248);
-    --quiet: rgb(166 173 205);
-    --rule: rgb(58 64 98);
-    --track: rgb(40 45 74);
-    --sold: rgb(122 146 245);
-    --returned: rgb(236 112 158);
-  }
+  color-scheme: light;
+  --purple: rgb(68 1 84); --blue: #3b528b; --teal: #21918c; --teal-deep: #1a6f6b; --green: #5ec962; --yellow: #fde725;
+  --page: #f8fafc; --card: #fff; --soft: #f1f5f9; --line: #e2e8f0; --line-strong: #cbd5e1; --outline: #64748b;
+  --ink: #0f172a; --quiet: rgb(71 85 105);
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.55 "Segoe UI", system-ui, sans-serif; }
-header, main, footer { max-width: 66rem; margin: 0 auto; padding: 0 1rem; }
-header { padding-top: 2rem; }
-h1, h2, h3, .sum-line, .group th { font-family: Bahnschrift, "DIN Alternate", "Segoe UI", system-ui, sans-serif; }
-h1 { font-size: clamp(1.9rem, 1.3rem + 2.6vw, 3.2rem); line-height: 1.1; margin: 0 0 .75rem; text-wrap: balance; }
-h2 { font-size: 1.6rem; line-height: 1.2; margin: 0 0 .5rem; }
-h3 { font-size: 1.25rem; margin: 0 0 .25rem; }
-p { max-width: 68ch; margin: 0 0 1rem; }
-main > section { margin-top: 3.5rem; }
-.quiet, caption { color: var(--quiet); }
-.fictional { border: 2px solid var(--returned); padding: .6rem .9rem; max-width: 68ch; }
+[hidden] { display: none !important; }
+html { scroll-padding-top: 6.5rem; }
+body { margin: 0; background: var(--page); color: var(--ink);
+  font: 1rem/1.55 "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+h1, h2, h3, p, dl, dd, ul, ol { margin: 0; }
+h1, h2, h3 { text-wrap: balance; letter-spacing: -.02em; }
+h1 { font-size: clamp(1.625rem, 2vw + 1.1rem, 2.5rem); line-height: 1.15; font-weight: 700; }
+h2 { font-size: clamp(1.375rem, 1vw + 1.1rem, 1.875rem); line-height: 1.2; font-weight: 700; }
+h3 { font-size: 1.0625rem; line-height: 1.35; font-weight: 600; letter-spacing: -.01em; }
+p { text-wrap: pretty; }
+a { color: var(--teal-deep); }
+.wrap { width: min(1280px, 100% - 2rem); margin-inline: auto; }
+.quiet { color: var(--quiet); }
+.small, caption { font-size: .8125rem; line-height: 1.45; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: clip; clip-path: inset(50%); white-space: nowrap; }
+:focus-visible { outline: 3px solid var(--teal-deep); outline-offset: 2px; border-radius: 6px; }
+.skip { position: fixed; left: 1rem; top: -5rem; z-index: 3; background: var(--card); padding: .75rem 1.25rem; border-radius: 10px; }
+.skip:focus { top: 1rem; }
 
-.sum-line { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin: 2rem 0 1rem; padding: 0; }
-.sum-line div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
-.sum-line dt { font: .95rem/1.35 "Segoe UI", system-ui, sans-serif; color: var(--quiet); max-width: 13rem; }
-.sum-line dd { margin: 0; font-size: clamp(1.7rem, 1.2rem + 2.2vw, 2.9rem); line-height: 1.15;
-  font-variant-numeric: tabular-nums; }
-.sum-line .answer dd { color: var(--sold); border-bottom: 5px double currentColor; }
+.top { padding: 2.25rem 0 1.5rem; }
+.top p { max-width: 44rem; margin-top: .75rem; color: var(--quiet); }
+.top .disguised, .lead .disguised { display: flex; gap: .5rem; margin-top: .75rem; color: var(--purple); font-size: .9375rem; font-weight: 500; }
+.disguised svg { flex: none; margin-top: .2rem; }
+.lang { display: flex; gap: .25rem; margin-bottom: 1rem; }
+.lang a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .875rem; border-radius: 10px; font-size: .875rem;
+  font-weight: 600; color: var(--ink); }
+.lang a:hover { background: var(--line); }
+.lang a:active { background: var(--line-strong); }
+.lang a[aria-current] { background: var(--card); border: 1px solid var(--line-strong); text-decoration: none; }
 
-.split { display: grid; gap: 1.5rem 3rem; }
-.scroll { overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
-caption { text-align: left; padding-bottom: .5rem; }
-th, td { padding: .35rem .4rem .35rem 0; border-bottom: 1px solid var(--rule); text-align: right; vertical-align: top; }
-th { font-weight: 400; }
-thead th { color: var(--quiet); vertical-align: bottom; }
-th:first-child, .text { text-align: left; }
+/* the five steps in working order. Stays in view, because it is the only navigation */
+.steps { position: sticky; z-index: 2; top: 0; background: var(--page); border-bottom: 1px solid var(--line); padding: .5rem 0; }
+.steps ol { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: .5rem; }
+.steps a { display: flex; align-items: center; gap: .75rem; height: 100%; min-height: 60px; padding: .5rem .875rem; border-radius: 12px;
+  color: var(--ink); text-decoration: none; line-height: 1.3; transition: background .15s; }
+.steps a:hover { background: var(--line); }
+.steps a:active { background: var(--line-strong); }
+.steps .n { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 9px; font-size: .9375rem;
+  background: var(--step); color: var(--on-step); }
+.steps strong { display: block; font-weight: 600; font-size: .9375rem; }
+.steps small { display: block; font-size: .8125rem; color: var(--quiet); }
+.steps a[aria-current] { background: var(--step); color: var(--on-step); }
+.steps a[aria-current] small { color: inherit; }
+.steps a[aria-current] .n { background: var(--on-step); color: var(--step-text); }
+.s0 { --step: var(--ink); --on-step: #fff; --step-text: var(--ink); }
+.s1 { --step: var(--purple); --on-step: #fff; --step-text: var(--purple); }
+.s2 { --step: var(--blue); --on-step: #fff; --step-text: var(--blue); }
+.s3 { --step: var(--teal-deep); --on-step: #fff; --step-text: var(--teal-deep); }
+.s4 { --step: var(--green); --on-step: var(--ink); --step-text: #fff; }
+
+.step { padding-top: 2.25rem; }
+.lead { max-width: 48rem; margin-bottom: 1.5rem; }
+.lead p { margin-top: .5rem; color: var(--quiet); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 1.25rem; min-width: 0; }
+.card + .card { margin-top: 1rem; }
+.next { display: flex; justify-content: flex-end; margin-top: 1.5rem; }
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 1.25rem; border-radius: 10px;
+  font: inherit; font-size: .9375rem; font-weight: 600; text-decoration: none; cursor: pointer; transition: background .15s;
+  border: 1px solid var(--outline); background: var(--card); color: var(--ink); }
+.button:hover { background: var(--soft); border-color: var(--ink); }
+.button:active { background: var(--line-strong); }
+.button:disabled { background: var(--soft); color: var(--quiet); border-color: var(--line-strong); cursor: not-allowed; }
+.button.main { background: var(--ink); border-color: var(--ink); color: #fff; }
+.button.main:hover { background: rgb(51 65 85); }
+.button.main:active { background: #000; }
+
+.scroll { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums lining-nums; font-size: .9375rem; }
+caption { text-align: left; color: var(--quiet); padding-bottom: .75rem; }
+th { font-weight: 400; text-align: left; }
+td { text-align: right; }
+th, td { padding: .55rem 1rem .55rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 td:last-child, th:last-child { padding-right: 0; }
-.group th { padding-top: 1.1rem; font-size: 1.1rem; font-weight: 700; }
-.sum th, .sum td { font-weight: 700; border-bottom: 2px solid var(--ink); }
-.chart-table td:nth-of-type(1), .returns td:nth-of-type(2) { text-align: left; white-space: nowrap; width: 45%; }
-.returns td:nth-of-type(1) { text-align: left; }
-.track { display: inline-block; width: calc(100% - 4rem); min-width: 2rem; height: .8rem; background: var(--track);
-  vertical-align: middle; margin-right: .4rem; border-radius: 0 4px 4px 0; }
-.bar { display: block; height: 100%; min-width: 1px; border-radius: 0 4px 4px 0; }
-.bar.sold { background: var(--sold); }
-.bar.returned { background: var(--returned); }
+thead th { color: var(--quiet); font-size: .8125rem; font-weight: 600; vertical-align: bottom; }
+thead th:not(:first-child) { text-align: right; }
+tbody tr:last-child > * { border-bottom: 0; }
 
-.pick { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin: 1rem 0 1.5rem; }
-select { font: inherit; color: inherit; background: var(--paper); border: 2px solid var(--sold); border-radius: 4px;
-  min-height: 44px; padding: 0 .75rem; cursor: pointer; }
-select:hover { background: var(--track); }
-summary { cursor: pointer; min-height: 44px; padding: .6rem 0; color: var(--sold); text-decoration: underline; }
-summary:hover { text-decoration-thickness: 2px; }
-:focus-visible { outline: 3px solid var(--returned); outline-offset: 2px; }
-[data-source] { margin-bottom: 2.5rem; }
-.notes { margin: 1rem 0 0; padding-left: 1.2rem; max-width: 68ch; }
-.assumptions li { margin-bottom: .5rem; max-width: 72ch; }
-footer { margin-top: 3rem; padding-bottom: 3rem; }
-code { overflow-wrap: anywhere; }
-@media (min-width: 46rem) {
-  header, main, footer { padding-left: 2rem; padding-right: 2rem; }
-  header { padding-top: 3.5rem; }
-  main > section { margin-top: 5rem; }
-  .split { grid-template-columns: 1fr 1fr; }
-  th, td { padding-right: .6rem; }
-  td:last-child, th:last-child { padding-right: 0; }
+.sheet { font-size: .8125rem; line-height: 1.35; width: max-content; min-width: 100%; }
+.sheet th, .sheet td, .sheet th:last-child, .sheet td:last-child { padding: .5rem .75rem; border: 1px solid var(--line);
+  text-align: left; white-space: nowrap; }
+.sheet td.num { text-align: right; }
+.sheet tbody tr:last-child > * { border-bottom: 1px solid var(--line); }
+.sheet thead th:not(:first-child) { text-align: left; }
+.sheet thead th, .sheet tbody th { background: var(--soft); color: var(--quiet); font-size: .75rem; }
+.sheet tbody th { position: sticky; left: 0; }
+.sheet .traced td, .sheet .traced th { background: var(--yellow); color: var(--ink); }
+.sheet .traced th { font-weight: 700; }
+.key { display: inline-block; width: 1.5rem; height: .8rem; border-radius: 3px; background: var(--yellow);
+  border: 1px solid var(--outline); vertical-align: -.1rem; margin-right: .4rem; }
+.note { margin-top: .75rem; }
+
+.brief { display: grid; gap: 1.5rem 4rem; }
+.brief p { margin-top: .75rem; color: var(--quiet); }
+.brief dl div { display: grid; gap: .1rem 1.5rem; padding: .65rem 0; border-top: 1px solid var(--line); font-size: .9375rem; }
+.brief dl div:first-child { border-top: 0; padding-top: 0; }
+.brief dt { font-weight: 600; color: var(--purple); }
+.brief dd { color: var(--quiet); }
+.process-change { min-width: 40rem; }
+.process-change td { width: 40%; }
+h3 + .scroll { margin-top: .75rem; }
+.far { margin: 1.25rem 0; }
+.far h4 { margin: 0; font-size: .9375rem; }
+.far p { margin: .35rem 0 .75rem; font-size: .9375rem; }
+.far th, .far td { font-size: .8125rem; }
+.far td:nth-of-type(1), .far thead th:nth-child(2) { text-align: left; }
+.enriched table + table { margin-top: 1.5rem; }
+
+.files { border: 0; padding: 0; margin: 0 0 1rem; min-width: 0; display: grid; gap: .5rem; }
+.files legend { font-size: .875rem; font-weight: 600; padding: 0; margin-bottom: .5rem; }
+.files label { position: relative; cursor: pointer; display: block; }
+.files input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.files span { display: block; height: 100%; min-height: 46px; padding: .6rem .875rem; border: 1px solid var(--line-strong); border-radius: 10px;
+  background: var(--card); font-size: .875rem; line-height: 1.4; transition: background .15s; }
+.files input:hover + span { background: var(--soft); border-color: var(--outline); }
+.files input:active + span { background: var(--line); }
+.files input:checked + span { background: var(--purple); border-color: var(--purple); color: #fff; }
+.files input:focus-visible + span { outline: 3px solid var(--teal-deep); outline-offset: 2px; }
+.file-name { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; margin-bottom: 1rem; font-size: .9375rem; }
+.file-name strong { font-weight: 600; }
+.file-name span { color: var(--quiet); }
+.file-name .lock { display: inline-flex; align-items: center; gap: .4rem; margin-left: auto; color: var(--purple); font-weight: 600; font-size: .875rem; }
+.quirks { margin-top: 1.25rem; }
+.quirks ul { margin-top: .5rem; padding-left: 1.1rem; color: var(--quiet); display: grid; gap: .4rem 2.5rem; font-size: .9375rem; }
+
+/* solid purple once per page: the reader must not miss that the data is not real */
+.locked { margin-top: 1rem; border-radius: 16px; padding: 1.5rem 1.25rem; color: #fff; background: var(--purple); display: grid; gap: 1.5rem 3rem; }
+.locked h3 { font-size: 1.375rem; }
+.locked p { margin-top: .75rem; color: #eadcee; }
+.locked dl div { display: grid; gap: .1rem 1.5rem; padding: .65rem 0; border-top: 1px solid rgb(255 255 255 / 24%); font-size: .9375rem; }
+.locked dl div:first-child { border-top: 0; padding-top: 0; }
+.locked dt { font-weight: 600; }
+.locked dd { color: #eadcee; }
+
+.process { list-style: none; padding: 0; counter-reset: stage; }
+.process > li { display: grid; gap: 1.25rem; padding: 1.75rem 0; border-top: 1px solid var(--line-strong); counter-increment: stage; }
+.process > li:last-child { border-bottom: 1px solid var(--line-strong); }
+.process > li > * { min-width: 0; }
+.process h3 { font-size: 1.25rem; }
+.process h3::before { content: counter(stage) ". "; color: var(--blue); }
+.process p { margin-top: .5rem; color: var(--quiet); }
+.process p.tools { margin-top: 1rem; color: var(--ink); font-size: .9375rem; }
+.tools strong { color: var(--blue); margin-right: .35rem; }
+.change td { text-align: left; width: 50%; overflow-wrap: anywhere; }
+.change thead th:not(:first-child) { text-align: left; }
+.change td:last-child { font-weight: 600; }
+.change th { white-space: nowrap; }
+summary { cursor: pointer; min-height: 44px; padding: .65rem 0; color: var(--teal-deep); font-weight: 600; }
+summary:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+summary:active { color: var(--purple); }
+
+.journey { display: grid; gap: 1.5rem; margin-bottom: 1rem; }
+.journey h3 { margin-bottom: .5rem; }
+.pairs div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .45rem 0; border-top: 1px solid var(--line);
+  font-size: .875rem; }
+.pairs dt { color: var(--quiet); }
+.pairs dd { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.pairs .answer dd { font-size: 1.75rem; line-height: 1.2; letter-spacing: -.02em; color: var(--teal-deep); }
+.pairs mark { background: var(--yellow); color: inherit; padding: 0 .3rem; border-radius: 3px; }
+.fields { display: grid; gap: 1rem 2rem; margin-top: 1.5rem; }
+.fields dt { font-weight: 600; }
+.fields dd { color: var(--quiet); font-size: .875rem; overflow-wrap: anywhere; }
+
+.filters { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; align-items: end; }
+.filters .button { grid-column: 1 / -1; }
+.pick { display: grid; gap: .35rem; min-width: 0; }
+.pick label { font-size: .875rem; font-weight: 600; }
+select { appearance: none; font: inherit; font-size: .9375rem; color: inherit; width: 100%; height: 46px; padding: 0 2.25rem 0 .875rem;
+  cursor: pointer; border: 1px solid var(--outline); border-radius: 10px; background: var(--card); text-overflow: ellipsis; }
+.pick > span { position: relative; display: block; }
+.pick > span::after { content: ""; position: absolute; right: 1rem; top: 1.05rem; width: 8px; height: 8px; rotate: 45deg;
+  border: solid var(--quiet); border-width: 0 2px 2px 0; pointer-events: none; }
+select:hover { border-color: var(--ink); }
+select:active { background: var(--soft); }
+.scope { margin: .875rem 0; min-height: 1.55em; }
+
+.kpis { display: grid; gap: 1rem; margin-bottom: 1rem; }
+.kpis .card { margin: 0; display: flex; flex-direction: column; }
+.kpis h3 { font-size: .9375rem; }
+.kpis strong { display: block; margin: .35rem 0; font-size: 1.875rem; line-height: 1.15; font-weight: 700; letter-spacing: -.03em;
+  font-variant-numeric: tabular-nums; }
+.kpis p { margin-top: auto; }
+.kpis .first { background: var(--purple); border-color: var(--purple); color: #fff; }
+.kpis .first strong { font-size: clamp(2rem, 2vw + 1.4rem, 2.75rem); }
+.kpis .first p { color: #eadcee; }
+.kpis .track { position: relative; width: 100%; margin: .35rem 0 .7rem; }
+.kpis .first .track { background: rgb(255 255 255 / 22%); }
+.kpis .first .bar { background: var(--green); }
+.mark { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1.5px; background: var(--ink); box-shadow: 0 0 0 2px var(--card); }
+.kpis .first .mark { background: #fff; box-shadow: 0 0 0 2px var(--purple); }
+.kpis .versus { margin: 0 0 .5rem; font-weight: 600; }
+.kpis .first .versus { color: #fff; }
+
+/* red and green are kept for the targets. The words carry the meaning, the color only helps to find it */
+.flag { display: inline-block; padding: .1rem .5rem; border-radius: 6px; font-size: .75rem; font-weight: 600; line-height: 1.5; white-space: nowrap; }
+.flag.below { background: #fde3e0; color: #8f1d12; }
+.flag.met { background: #ddf3df; color: #1b5e20; }
+.kpis h3 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .75rem; }
+.goals { margin-bottom: 1rem; }
+.goals ul { list-style: none; padding: 0; margin-top: 1rem; display: grid; gap: 1.5rem 3rem; }
+.goals h4 { margin: 0; font-size: .9375rem; display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
+.goals .value { display: block; font-size: 1.375rem; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.goals .track { position: relative; width: 100%; margin: .35rem 0; }
+.board { display: grid; gap: 1rem; }
+.loose { align-items: start; }
+.board > .card { margin: 0; }
+.board .card > .quiet { margin: .25rem 0 .75rem; }
+.stack { display: grid; gap: 1rem; align-content: start; min-width: 0; }
+.stack .card { margin: 0; }
+.rest { margin: 2.25rem 0 1rem; font-size: 1.25rem; }
+.bars { font-size: .875rem; }
+h3 + .bars { margin-top: .75rem; }
+.bars th, .bars td { padding: .3rem .75rem .3rem 0; border: 0; vertical-align: middle; white-space: nowrap; }
+.bars td:last-child { padding-right: 0; color: var(--quiet); }
+.bars td:nth-of-type(1) { width: 100%; }
+.bars .track { width: 100%; }
+.bars tbody tr:hover > * { background: var(--soft); }
+/* the rows stay in the page, because a filter can bring any of them to the top */
+[data-chart=source] tr:nth-child(n+6), #returns tr:nth-child(n+9) { display: none; }
+.track { display: inline-block; vertical-align: middle; height: 10px; border-radius: 0 4px 4px 0; background: var(--soft); }
+.bar { display: block; height: 100%; min-width: 1px; border-radius: 0 4px 4px 0; background: var(--teal); }
+.ledger td { font-weight: 500; }
+.ledger .sum > * { font-weight: 700; border-bottom-color: var(--ink); }
+.compact { font-size: .875rem; }
+.compact th, .compact td { padding-block: .3rem; }
+.nothing { text-align: center; padding: 2.5rem 1.5rem; }
+.nothing p { margin: .5rem auto 1.25rem; color: var(--quiet); max-width: 32rem; }
+.group th { padding-top: 1.25rem; font-weight: 700; }
+.chart-table .track, .returns .track { width: calc(100% - 4rem); }
+.chart-table td:nth-of-type(1), .returns td:nth-of-type(2) { width: 38%; white-space: nowrap; }
+.chart-table td > span:last-child, .returns td > span:last-child { display: inline-block; width: 3.4rem; }
+.returns td:nth-of-type(1), .returns thead th:nth-child(2) { text-align: left; }
+.returns td:nth-of-type(2) { position: relative; --pad: 1rem; }
+.averaged td:nth-of-type(2)::after { content: ""; position: absolute; top: 0; bottom: -1px; border-left: 2px dashed var(--ink);
+  left: calc((100% - 4rem - var(--pad)) * var(--average)); }
+.dash { display: inline-block; height: .9rem; border-left: 2px dashed var(--ink); vertical-align: -.15rem; margin-right: .5rem; }
+#average { margin-bottom: .75rem; }
+.split { display: grid; gap: 1.5rem 3rem; }
+.split > * { min-width: 0; }
+[data-source] .split { margin-top: 1rem; grid-template-columns: none; }
+.notes { margin-top: 1rem; padding-left: 1.1rem; color: var(--quiet); }
+footer { margin-top: 3rem; padding: 1.25rem 0 2rem; border-top: 1px solid var(--line); color: var(--quiet); font-size: .875rem; }
+code { font: inherit; font-weight: 600; overflow-wrap: anywhere; }
+
+@media (max-width: 47.99rem) {
+  .button { width: 100%; }
+  .top { padding: 1.5rem 0 1rem; }
+  .steps ol { gap: .25rem; }
+  .steps a { flex-direction: column; justify-content: center; gap: .25rem; padding: .4rem .1rem; text-align: center; }
+  .steps .n { width: 26px; height: 26px; border-radius: 7px; font-size: .8125rem; }
+  .steps strong { font-size: .75rem; }
+  .steps small { display: none; }
+  .file-name .lock { margin-left: 0; }
+  /* too narrow for five columns: each row becomes a name, its bar and one line of figures */
+  .chart-table thead, .returns thead { position: absolute; width: 1px; height: 1px; overflow: clip; clip-path: inset(50%); }
+  .chart-table, .chart-table tbody, .returns, .returns tbody { display: block; }
+  .chart-table tr, .returns tr { display: grid; grid-template-columns: 1fr auto; gap: .15rem 1rem; padding: .75rem 0;
+    border-bottom: 1px solid var(--line); }
+  .chart-table tr > *, .returns tr > *, .chart-table .group th { border: 0; padding: 0; }
+  .chart-table td:nth-of-type(1), .returns td:nth-of-type(2) { grid-column: 1 / -1; grid-row: 2; width: 100%; --pad: 0rem; }
+  .chart-table td:nth-of-type(2) { grid-row: 1; grid-column: 2; font-weight: 500; }
+  .chart-table td:nth-of-type(3), .chart-table td:nth-of-type(4), .returns td:nth-of-type(3) { font-size: .8125rem; color: var(--quiet); }
+  .chart-table td:nth-of-type(3) { text-align: left; }
+  .chart-table td:nth-of-type(3)::before { content: "Dijual oleh "; }
+  .chart-table td:nth-of-type(4)::before { content: "Diretur: "; }
+  .returns td:nth-of-type(1) { text-align: right; }
+  .returns td:nth-of-type(3) { text-align: left; }
+  .returns td:nth-of-type(3)::after { content: " pcs"; }
 }
+@media (min-width: 40rem) {
+  .locked dl div { grid-template-columns: 10.5rem 1fr; }
+  .brief dl div { grid-template-columns: 7.5rem 1fr; }
+  .fields, .files, .kpis { grid-template-columns: 1fr 1fr; }
+  .files legend { grid-column: 1 / -1; }
+}
+@media (min-width: 48rem) {
+  .lang { float: right; margin: 0 0 0 1rem; }
+  .wrap { width: min(1280px, 100% - 4rem); }
+  .card { padding: 1.5rem; }
+  .locked { padding: 2rem; }
+  .filters { grid-template-columns: repeat(4, 1fr) auto; }
+  .filters .button { grid-column: auto; }
+  .split { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 64rem) {
+  .files { grid-template-columns: repeat(4, 1fr); }
+  .journey { grid-template-columns: 1fr 1fr 1fr; gap: 3rem; }
+  .goals ul { grid-template-columns: repeat(3, 1fr); }
+  .quirks ul { grid-template-columns: repeat(3, 1fr); }
+  .locked, .brief { grid-template-columns: 5fr 7fr; }
+  .process > li { grid-template-columns: 5fr 7fr; gap: 4rem; }
+  .fields { grid-template-columns: repeat(5, 1fr); }
+  .kpis { grid-template-columns: 1.5fr 1fr 1fr 1.25fr; }
+  .board { grid-template-columns: 1fr 1fr; }
+  .wide { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
-<noscript><style>.pick { display: none; }</style></noscript>
+<noscript><style>.files, .filters, .scope, .nothing { display: none; }</style></noscript>
 </head>
 <body>
-<header>
-<h1>$sources distributor files in, one sales table out</h1>
-<p>Each distributor reports sales in its own spreadsheet layout. A Python pipeline turns them into one table and checks that no row or amount went missing. This page covers $period.</p>
-<p class="fictional">All data is fictional. Names, codes and prices were replaced, and each distributor's amounts were multiplied by its own secret factor.</p>
-<dl class="sum-line">
-<div><dt>rows in the raw files</dt><dd>$raw_rows</dd></div>
-<div><dt>dropped, each with a reason</dt><dd>- $dropped_rows</dd></div>
-<div class="answer"><dt>rows in the sales table</dt><dd>= $output_rows</dd></div>
-</dl>
+<a class="skip" href="#content">Lewati ke isi</a>
+<header class="top wrap" id="top">
+<nav class="lang" aria-label="Bahasa">
+<a href="index.html" lang="en" hreflang="en">English</a>
+<a href="id.html" aria-current="true" lang="id" hreflang="id">Bahasa Indonesia</a>
+</nav>
+<h1>Otomatisasi Pemrosesan Data Sales dari Distributor</h1>
+<p>Distributor melaporkan penjualan dalam format spreadsheet yang berbeda. Urutan pengerjaannya: brief proyek, file mentah, pemrosesan dengan Python, tabel akhir, lalu dashboard yang dibuat dari tabel itu.</p>
+<p class="disguised"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M3 7h10v7H3zM5 7V5a3 3 0 0 1 6 0v2"/></svg><span>Nama, kode, harga, dan tanggal di data ini sudah disamarkan. Tidak ada data asli yang ditampilkan.</span></p>
 </header>
-<main>
-<section aria-labelledby="trust">
-<h2 id="trust">Can the data be trusted?</h2>
-<p>$matched of $sources files match their raw version in row count and total value. The largest difference is $max_difference rupiah, from rounding.</p>
-<div class="split">
+<nav class="steps" aria-label="Langkah">
+<ol class="wrap">
+<li class="s0"><a href="#brief"><span class="n">1</span><span><strong>Brief proyek</strong><small>Masalah dan tujuan</small></span></a></li>
+<li class="s1"><a href="#raw"><span class="n">2</span><span><strong>File mentah</strong><small>$sources file, dianonimkan</small></span></a></li>
+<li class="s2"><a href="#processing"><span class="n">3</span><span><strong>Pemrosesan</strong><small>Penggabungan Data</small></span></a></li>
+<li class="s3"><a href="#table"><span class="n">4</span><span><strong>Tabel akhir</strong><small>$output_rows baris</small></span></a></li>
+<li class="s4"><a href="#dashboard"><span class="n">5</span><span><strong>Dashboard</strong><small>$period</small></span></a></li>
+</ol>
+</nav>
+<main class="wrap" id="content" tabindex="-1">
+
+<section class="step" id="brief" aria-labelledby="h-brief">
+<div class="card brief">
 <div>
+<h2 id="h-brief">Brief proyek</h2>
+<p>Sebuah perusahaan camilan berjualan lewat $sources distributor di seluruh Indonesia. Setiap bulan masing-masing mengirim data penjualan dalam format excel yang berbeda-beda.</p>
+<p>Proyek ini mengumpulkan semua file itu menjadi satu tabel yang sudah diperiksa dengan satu perintah, jadi pekerjaan bulanan ini tidak perlu lagi dikerjakan manual.</p>
+</div>
+<dl>
+<div><dt>Masalah</dt><dd>$sources file datang dalam berbagai format. Nama kolom, satuan, tanggal, pajak, dan nama produknya berbeda-beda, jadi file-filenya tidak bisa langsung dijumlahkan.</dd></div>
+<div><dt>Dampak</dt><dd>Setiap file harus dibuka, dirapikan, dan digabung secara manual. Ini berulang tiap minggu dan bulan, rawan salah, dan sulit ditelusuri kembali.</dd></div>
+<div><dt>Tujuan</dt><dd>Pekerjaan manual berkurang, pemrosesan data menjadi lebih cepat, aturannya sama setiap bulan, dan hasilnya bisa ditelusuri sampai ke baris mentah.</dd></div>
+</dl>
+</div>
+<div class="card">
+<h3>Apa yang berubah dalam prosesnya</h3>
+<div class="scroll" tabindex="0" role="region" aria-label="Proses manual dan dengan pipeline">
+<table class="change process-change">
+<thead><tr><th scope="col">Pekerjaan</th><th scope="col">Manual</th><th scope="col">Dengan pipeline</th></tr></thead>
+<tbody>
+<tr><th scope="row">Menggabungkan file</th><td>Salin-tempel dari tiap file</td><td>Satu perintah membaca semua $sources file</td></tr>
+<tr><th scope="row">Mencocokkan kolom</th><td>Mencari kolom yang tepat di tiap format</td><td>Satu aturan tertulis per format</td></tr>
+<tr><th scope="row">Membersihkan baris</th><td>Menghapus judul, total, dan baris kembar dengan mata</td><td>Dibuang menurut aturan, masing-masing dengan alasannya</td></tr>
+<tr><th scope="row">Produk dan satuan</th><td>Mengganti nama produk, mengubah karton dan pak</td><td>Dicocokkan dengan daftar produk, diubah ke pcs</td></tr>
+<tr><th scope="row">Channel pelanggan</th><td>Mencari di daftar pelanggan satu per satu</td><td>Diambil dari daftar pelanggan, outlet baru ditandai</td></tr>
+<tr><th scope="row">Memeriksa total</th><td>Membandingkan total secara manual, kalau sempat</td><td>Setiap file dibandingkan dengan versi mentahnya tiap kali dijalankan</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="card brief">
+<div>
+<h3>Ruang lingkup dan hasil</h3>
+<p>Data sample dari 3 area selama satu bulan, $period. Penjadwalan otomatis, database, dan upload lewat web tidak termasuk proyek ini.</p>
+</div>
+<dl>
+<div><dt>Input</dt><dd>$sources file Excel berisi $raw_rows baris, daftar produk, daftar distributor, dan daftar pelanggan.</dd></div>
+<div><dt>Output</dt><dd>Satu tabel penjualan dengan $columns kolom dalam CSV dan Excel per area, laporan kualitas, dan dashboard ini.</dd></div>
+<div><dt>Pertanyaan</dt><dd>Berapa yang terjual, oleh siapa, di area, kemasan, dan rasa apa? Berapa outlet yang membeli kemasan $focus_weight g? Distributor mana yang tingkat returnya paling tinggi?</dd></div>
+<div><dt>Aturan</dt><dd>Baris kembar dihapus. Channel (GT, MTI, NKA, atau SUBDIST) mengikuti daftar pelanggan. Pelanggan yang tidak ada di daftar ditandai sebagai outlet baru.</dd></div>
+<div><dt>Selesai jika</dt><dd>Setiap file cocok dengan versi mentahnya dalam jumlah baris dan nilai, dan setiap baris yang dibuang punya alasan.</dd></div>
+<div><dt>Hasil</dt><dd>$matched dari $sources file cocok. $raw_rows baris mentah menjadi $output_rows baris penjualan.</dd></div>
+</dl>
+</div>
+<div class="next"><a class="button main" href="#raw">Lanjut</a></div>
+</section>
+
+<section class="step" id="raw" aria-labelledby="h-raw">
+<div class="lead">
+<h2 id="h-raw">Tidak ada format yang seragam</h2>
+<p>Terlampir adalah contoh baris dari empat file, dengan nomor baris dan huruf kolom aslinya. Semua nama, kode, harga, dan tanggal di sini sudah disamarkan.</p>
+</div>
+<fieldset class="files"><legend>Pilih file mentah</legend>$file_picker</fieldset>
+<div id="files">
+$previews
+</div>
+<p class="small quiet note"><span class="key"></span>Baris kuning di $traced adalah satu penjualan yang diikuti di langkah berikutnya. Kolom kosong dan kolom berisi kode panjang tidak ditampilkan di sini.</p>
+
+<div class="locked">
+<div>
+<h3>Dianonimkan sebelum dipublikasikan</h3>
+<p>File asli tidak pernah keluar dari folder pribadi. Identitas melewati hash satu arah.</p>
+</div>
+<dl>
+<div><dt>Nama dan alamat</dt><dd>Distributor, toko, salesman, dan jalan diganti kata karangan. Toko yang sama selalu mendapat nama fiktif yang sama.</dd></div>
+<div><dt>Kode</dt><dd>Kode pelanggan, faktur, dan produk tetap bentuknya, tetapi huruf dan angkanya diganti.</dd></div>
+<div><dt>Produk</dt><dd>Merek, rasa, dan berat kemasan diganti kata demi kata.</dd></div>
+<div><dt>Harga</dt><dd>Dikalikan faktor tertentu yang berbeda untuk tiap distributor.</dd></div>
+<div><dt>Tanggal dan kota</dt><dd>Tanggal digeser beberapa minggu penuh. Kota ditukar antar distributor, dan sebagian outlet dihapus.</dd></div>
+</dl>
+</div>
+<div class="next"><a class="button main" href="#processing">Lanjut</a></div>
+</section>
+
+<section class="step" id="processing" aria-labelledby="h-processing">
+<div class="lead">
+<h2 id="h-processing">Pemrosesan Data</h2>
+<p>Input yang sama selalu menghasilkan tabel yang sama. Kalau pemeriksaan gagal, pipeline mempertahankan tabel sebelumnya dan menyebut file yang bermasalah.</p>
+</div>
+<ol class="process">
+<li>
+<div>
+<h3>Temukan baris data</h3>
+<p>Setiap format menentukan letak header serta bentuk judul, label bagian, dan total. Judul, total, baris kosong, baris kembar, serta baris dengan jumlah dan nilai nol dibuang dan dicatat alasannya.</p>
+<p class="tools"><strong>Tools</strong> openpyxl untuk .xlsx dan xlrd untuk .xls</p>
+</div>
 <table>
-<caption>Why rows were dropped</caption>
-<thead><tr><th scope="col">Reason</th><th scope="col">Rows</th></tr></thead>
+<caption>$dropped_rows baris yang dibuang, menurut alasan</caption>
+<thead><tr><th scope="col">Alasan</th><th scope="col">Baris</th></tr></thead>
 <tbody>
 $reasons
 </tbody>
 </table>
+</li>
+<li>
+<div>
+<h3>Menyeragamkan dalam satu format</h3>
+<p>Satu aturan per format menentukan kolom jumlah, nilai, dan pajak. Sel gabungan dipisah, tanggal teks diubah menjadi tanggal, dan pajak dikeluarkan dari total yang memuatnya.</p>
+<p class="tools"><strong>Tools</strong> Python</p>
+</div>
+<table class="change">
+<caption>Baris kuning, $traced baris 6</caption>
+<thead><tr><th scope="col">Bagian</th><th scope="col">Sebelum</th><th scope="col">Sesudah</th></tr></thead>
+<tbody>
+<tr><th scope="row">Tanggal</th><td translate="no">$t_raw_date</td><td>$t_date</td></tr>
+<tr><th scope="row">Pelanggan</th><td translate="no">$t_raw_store</td><td>$t_customer<span>, dibuat dari nama toko</span></td></tr>
+<tr><th scope="row">Nilai</th><td>$t_raw_total dengan pajak</td><td>$t_dpp sebelum pajak, $t_vat pajak</td></tr>
+</tbody>
+</table>
+</li>
+<li>
+<div>
+<h3>Mengkonversi Sesuai dengan Masterdata Perusahaan</h3>
+<p>Produk dicocokkan lewat ukuran kemasan dan rasa. Karton dan pak diubah ke pcs memakai daftar produk. Channel diambil dari daftar pelanggan, lewat nomor pelanggan lalu nama toko.</p>
+<p class="tools"><strong>Tools</strong> Python dan Excel</p>
+</div>
+<div class="enriched">
+<table class="change">
+<thead><tr><th scope="col">Bagian</th><th scope="col">Sebelum</th><th scope="col">Sesudah</th></tr></thead>
+<tbody>
+<tr><th scope="row">Produk</th><td translate="no">$t_raw_product</td><td translate="no">$t_product</td></tr>
+<tr><th scope="row">Kode</th><td>tidak ada di file ini</td><td translate="no">$t_code</td></tr>
+<tr><th scope="row">Jumlah</th><td>$t_raw_qty, tanpa satuan</td><td>$t_pcs pcs</td></tr>
+</tbody>
+</table>
+<table>
+<caption>Pelanggan per channel. Outlet baru belum ada di daftar pelanggan. Di tabel penjualan, channel-nya diisi "kosong".</caption>
+<thead><tr><th scope="col">Channel</th><th scope="col">Pelanggan</th><th scope="col">Baris</th></tr></thead>
+<tbody>
+$channels
+</tbody>
+</table>
+</div>
+</li>
+<li>
+<div>
+<h3>Memvalidasi Hasilnya dengan Data Mentah</h3>
+<p>Semua file cocok dengan versi mentahnya dalam jumlah baris dan total nilai. Selisih terbesar $max_difference rupiah, karena pembulatan.</p>
+<p class="tools"><strong>Tools</strong> pandas untuk perbandingan dan pytest untuk aturannya</p>
 </div>
 <div>
 <table>
-<caption>Issues found. These rows are kept and counted.</caption>
-<thead><tr><th scope="col">Issue</th><th scope="col">Rows</th><th scope="col">Files</th></tr></thead>
+<caption>Beberapa catatan</caption>
+<thead><tr><th scope="col">Catatan</th><th scope="col">Baris</th><th scope="col">File</th></tr></thead>
 <tbody>
 $issues
 </tbody>
 </table>
-</div>
-</div>
+$far_prices
 <details>
-<summary>Show the check for each file</summary>
-<div class="scroll" tabindex="0" role="region" aria-label="Check for each file">
+<summary>Tampilkan pemeriksaan tiap file</summary>
+<div class="scroll" tabindex="0" role="region" aria-label="Pemeriksaan tiap file">
 <table>
-<thead><tr><th scope="col">File</th><th scope="col">Area</th><th scope="col">Raw rows</th><th scope="col">Dropped</th><th scope="col">In the table</th><th scope="col">Result</th></tr></thead>
+<thead><tr><th scope="col">File</th><th scope="col">Area</th><th scope="col">Baris mentah</th><th scope="col">Dibuang</th><th scope="col">Di tabel</th><th scope="col">Hasil</th></tr></thead>
 <tbody>
 $reconciliation
 </tbody>
 </table>
 </div>
 </details>
-</section>
-
-<section aria-labelledby="products">
-<h2 id="products">What sells most?</h2>
-<p>$net units after returns: $sold sold, minus $returned returned, plus $bonus given as bonus. Flavors are compared within one pack size, because a 6&nbsp;g sachet and a 1&nbsp;kg bag both count as one unit. Sold by is the number of distributors, out of $sources, that sold it.</p>
-<div class="scroll" tabindex="0" role="region" aria-label="Products by pack size">
-<table class="chart-table">
-<thead><tr><th scope="col">Flavor</th><th scope="col" class="text">Share of the pack size</th><th scope="col">Units after returns</th><th scope="col">Sold by</th><th scope="col">Returned</th></tr></thead>
-$products
-</table>
 </div>
+</li>
+</ol>
+<div class="next"><a class="button main" href="#table">Lanjut</a></div>
 </section>
 
-<section aria-labelledby="returns">
-<h2 id="returns">How much comes back?</h2>
-<p>$return_rate of units sold came back, across the $recording distributors whose files record returns. Every return percentage on this page is units returned divided by units sold, and leaves out distributors without return rows.</p>
-<div class="scroll" tabindex="0" role="region" aria-label="Returns by distributor">
-<table class="returns">
-<caption>In code order. The longest bar is the highest rate, not 100%.</caption>
-<thead><tr><th scope="col">Distributor</th><th scope="col" class="text">Area</th><th scope="col" class="text">Share of units returned</th><th scope="col">Units returned</th></tr></thead>
+<section class="step" id="table" aria-labelledby="h-table">
+<div class="lead">
+<h2 id="h-table">Hasil Table Final</h2>
+<p>Tabel lengkapnya berisi $output_rows baris dan $columns kolom, disimpan sebagai CSV dan satu file Excel per area.</p>
+<p class="disguised"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M3 7h10v7H3zM5 7V5a3 3 0 0 1 6 0v2"/></svg><span>Nama, kode, harga, dan tanggal di data ini sudah disamarkan. Tidak ada pelanggan atau distributor asli yang ditampilkan.</span></p>
+</div>
+<div class="card journey">
+<div>
+<h3>Data Awal</h3>
+<dl class="pairs" translate="no">
+<div><dt>Tgl Faktur</dt><dd><mark>$t_raw_date</mark></dd></div>
+<div><dt>Nama Pelanggan</dt><dd><mark>$t_raw_store</mark></dd></div>
+<div><dt>Keterangan Barang</dt><dd><mark>$t_raw_product</mark></dd></div>
+<div><dt>Jumlah</dt><dd><mark>$t_raw_total</mark></dd></div>
+</dl>
+</div>
+<div>
+<h3>Data Cleaned</h3>
+<dl class="pairs">
+<div><dt>date</dt><dd><mark>$t_date</mark></dd></div>
+<div><dt>product_name</dt><dd translate="no"><mark>$t_product</mark></dd></div>
+<div><dt>dpp, sebelum pajak</dt><dd><mark>$t_dpp</mark></dd></div>
+<div><dt>vat</dt><dd><mark>$t_vat</mark></dd></div>
+</dl>
+</div>
+<div>
+<h3>Total</h3>
+<dl class="pairs">
+<div><dt>Di file mentah</dt><dd>$raw_rows</dd></div>
+<div><dt>Dibuang, masing-masing dengan alasan</dt><dd>- $dropped_rows</dd></div>
+<div class="answer"><dt>Di tabel penjualan</dt><dd>$output_rows</dd></div>
+</dl>
+</div>
+</div>
+<div class="card">
+<h3 style="margin-bottom:1rem">Sample Data</h3>
+<div class="scroll" tabindex="0" role="region" aria-label="Baris tabel penjualan akhir">
+$final
+</div>
+<p class="small quiet note"><span class="key"></span>Penjualan yang sama seperti di langkah 2. Geser ke samping untuk melihat semua kolom. Nilai dibulatkan dua desimal di sini. $small_pack menulis 5G, tetapi kemasan 10X20 miliknya terdaftar sebagai 6 g, jadi di tabel tertulis 6 g.</p>
+</div>
+<dl class="fields">
+<div><dt>Siapa yang menjual</dt><dd>area, distributor, city, sales_district, salesman_name</dd></div>
+<div><dt>Kepada siapa, dan kapan</dt><dd>customer_number, channel, date, year, month</dd></div>
+<div><dt>Produk apa</dt><dd>product_code, product_name, packaging, weight_gram, flavor</dd></div>
+<div><dt>Berapa banyak</dt><dd>qty dan uom sesuai laporan, qty_pcs dalam pcs</dd></div>
+<div><dt>Berapa nilainya</dt><dd>unit_price, discount, dpp sebelum pajak, vat, net_price. type berisi I untuk penjualan, R untuk retur, B untuk bonus</dd></div>
+</dl>
+<div class="next"><a class="button main" href="#dashboard">Dashboard</a></div>
+</section>
+
+<section class="step" id="dashboard" aria-labelledby="h-dashboard">
+<div class="lead">
+<h2 id="h-dashboard">Dashboard Penjualan $period</h2>
+<p>Penjualan $period, setelah retur. Gunakan filter untuk mempersempit hasilnya.</p>
+<p class="disguised"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M3 7h10v7H3zM5 7V5a3 3 0 0 1 6 0v2"/></svg><span>Nama, kode, harga, dan tanggal di data ini sudah disamarkan. Tidak ada pelanggan atau distributor asli yang ditampilkan.</span></p>
+</div>
+<form class="card filters" id="filters">
+<div class="pick"><label for="area">Area</label><span><select id="area"><option value="">Semua</option>$areas</select></span></div>
+<div class="pick"><label for="source">Distributor</label><span><select id="source"><option value="">Semua</option>$options</select></span></div>
+<div class="pick"><label for="weight">Ukuran kemasan</label><span><select id="weight"><option value="">Semua</option>$weights</select></span></div>
+<div class="pick"><label for="flavor">Rasa</label><span><select id="flavor"><option value="">Semua</option>$flavors</select></span></div>
+<button class="button" type="reset" id="clear">Hapus filter</button>
+</form>
+<p class="scope quiet" id="scope" role="status"></p>
+<div id="results">
+<div class="kpis">
+<div class="card first"><h3>Omzet <span id="revenue-flag">$revenue_flag</span></h3><strong id="revenue">$revenue</strong>
+<span id="revenue-bar">$revenue_bar</span>
+<p class="small versus" id="revenue-goal">$revenue_part dari target $revenue_goal</p>
+<p class="small">Nilai sebelum PPN, setelah retur.</p></div>
+<div class="card"><h3>Pcs terjual</h3><strong id="net">$net</strong>
+<p class="small quiet">Setelah retur, termasuk bonus. <span id="sellers">Dijual oleh $sources dari $sources distributor</span></p></div>
+<div class="card"><h3>Outlet aktif</h3><strong id="active">$active</strong>
+<p class="small quiet">Outlet dengan minimal satu pembelian</p></div>
+<div class="card"><h3>Penetrasi kemasan $focus_weight g <span id="reach-flag">$reach_flag</span></h3><strong id="reach">$reach</strong>
+<span class="track goal"><span class="bar" id="reach-bar" style="width:$reach"></span><span class="mark" style="left:$reach_goal%"></span></span>
+<p class="small versus" id="reach-goal">Target $reach_goal%</p>
+<p class="small quiet" id="reach-text">$focus dari $active outlet aktif membelinya</p></div>
+</div>
+<div class="card goals">
+<h3>Omzet dibanding target, per area</h3>
+<p class="small quiet">Garis di tiap batang adalah targetnya. Bandingkan tiap area hanya dengan targetnya sendiri, karena nilainya disamarkan.</p>
+<ul>
+$area_goals
+</ul>
+</div>
+<div class="board">
+<div class="card">
+<h3>5 distributor teratas menurut pcs</h3>
+<p class="small quiet">Setelah retur. Kolom terakhir adalah porsi dari semua pcs, bukan hanya dari lima ini.</p>
+<table class="bars" data-chart="source"><caption class="sr">Distributor, batang, pcs, porsi</caption><tbody>
+$by_source
+</tbody></table>
+</div>
+<div class="card">
+<h3>Pcs per area</h3>
+<table class="bars" data-chart="area"><caption class="sr">Area, batang, pcs, porsi</caption><tbody>
+$by_area
+</tbody></table>
+</div>
+<div class="card">
+<h3>Pcs per ukuran kemasan</h3>
+<p class="small quiet">Kemasan terkecil dulu. Saset 6&nbsp;g dan kantong 1&nbsp;kg sama-sama dihitung satu pcs.</p>
+<table class="bars" data-chart="weight"><caption class="sr">Ukuran kemasan, batang, pcs, porsi</caption><tbody>
+$by_weight
+</tbody></table>
+</div>
+<div class="card">
+<h3>Pcs per rasa</h3>
+<table class="bars" data-chart="flavor"><caption class="sr">Rasa, batang, pcs, porsi</caption><tbody>
+$by_flavor
+</tbody></table>
+</div>
+<div class="card">
+<h3>Kontribusi channel</h3>
+<p class="small quiet">Porsi pcs setelah retur. Outlet baru belum punya channel.</p>
+<table class="bars" data-chart="channel"><caption class="sr">Channel, batang, pcs, porsi</caption><tbody>
+$by_channel
+</tbody></table>
+</div>
+<div class="card">
+<h3>Outlet baru</h3>
+<p class="small quiet">Outlet yang belum ada di daftar pelanggan.</p>
+<table class="ledger compact" id="new-stores">
+<thead><tr><th scope="col">Area</th><th scope="col">Outlet</th><th scope="col">Pcs setelah retur</th></tr></thead>
 <tbody>
-$returns
+$new_stores
 </tbody>
 </table>
 </div>
-<p class="quiet" style="margin-top:1rem">$without</p>
-</section>
-
-<section aria-labelledby="one">
-<h2 id="one">How is one distributor doing?</h2>
-<div class="pick"><label for="source">Distributor</label><select id="source">$options</select></div>
+</div>
+<h2 class="rest">Retur</h2>
+<div class="board loose">
+<div class="stack">
+<div class="card">
+<table class="ledger">
+<caption>Rincian jumlah pcs</caption>
+<tbody>
+<tr><th scope="row">Terjual</th><td id="sold">$sold</td></tr>
+<tr><th scope="row">Diretur</th><td id="returned">- $returned</td></tr>
+<tr><th scope="row">Diberikan sebagai bonus</th><td id="bonus">$bonus</td></tr>
+<tr class="sum"><th scope="row">Setelah retur</th><td id="total">$net</td></tr>
+<tr><th scope="row">Porsi pcs terjual yang diretur</th><td id="rate">$return_rate</td></tr>
+</tbody>
+</table>
+<p class="small quiet">Persentase retur adalah pcs diretur dibagi pcs terjual, tanpa distributor yang filenya tidak punya baris retur.</p>
+</div>
+<div class="card">
+<div id="pick-one"><h3>Bagaimana rincian omzet satu distributor?</h3>
+<p class="quiet">Pilih satu distributor di filter untuk melihat penjualan, retur, PPN, dan produk terlarisnya.</p></div>
 $distributors
-</section>
-
-<section aria-labelledby="assumptions">
-<h2 id="assumptions">What these numbers assume</h2>
-<ul class="assumptions">
-<li>Areas keep their Indonesian short names: Jateng is Central Java, Jatim is East Java, Balnus is Bali and Nusa Tenggara.</li>
-<li>Amounts cannot be added up or ranked across distributors, areas or products, so this page never does.</li>
-<li>Some stores were removed and cities were swapped between distributors. Units describe this sample, not a market.</li>
-<li>Dates were moved by a different number of weeks for each distributor, so there is no daily chart. One month of data shows no trend.</li>
-<li>Prices of $assumed_vat are assumed to include 11% VAT.</li>
-<li>$undelivered rows were not yet delivered and are still counted, including $cancelled cancelled deliveries.</li>
-<li>Customers of $name_as_customer are identified by store name, because their files have no customer code.</li>
-<li>$deductions price-deduction rows lower the value of their distributor but hold no units, so they are not in the product table.</li>
-</ul>
+</div>
+</div>
+<div class="card">
+<h3>Distributor mana yang tingkat returnya paling tinggi?</h3>
+<p class="small quiet">8 distributor dengan porsi retur tertinggi. Batang terpanjang adalah porsi tertinggi, bukan 100%.</p>
+<p class="small" id="average"><span class="dash"></span>Tingkat retur keseluruhan, untuk distributor yang mencatat retur: <strong id="average-rate">$return_rate</strong></p>
+<table class="returns averaged" id="returns-table" style="--average:$average">
+<thead><tr><th scope="col">Distributor</th><th scope="col">Area</th><th scope="col">Porsi retur</th><th scope="col">Pcs</th></tr></thead>
+<tbody id="returns">
+$returns
+</tbody>
+</table>
+<p class="small quiet note" id="without">$without</p>
+</div>
+<div class="card wide">
+<h3>Rasa apa yang paling laku di tiap ukuran kemasan?</h3>
+<p class="small quiet">"Dijual oleh" menghitung jumlah distributor.</p>
+<table class="chart-table" id="products">
+<thead><tr><th scope="col">Rasa</th><th scope="col">Porsi di ukuran ini</th><th scope="col">Pcs setelah retur</th><th scope="col">Dijual oleh</th><th scope="col">Diretur</th></tr></thead>
+$products
+</table>
+</div>
+</div>
+</div>
+<div class="card nothing" id="nothing">
+<h3>Tidak ada penjualan yang cocok dengan filter ini</h3>
+<p id="why"></p>
+<button class="button" type="reset" form="filters">Hapus filter</button>
+</div>
 </section>
 </main>
-<footer class="quiet">
-<p>Built from <code>data/output/</code> by <code>python -m dashboard</code>.</p>
+<footer class="wrap">
+<p>Dibuat oleh Alvito Prasetyo dengan Python. <a href="https://github.com/alvitoprasetyo/medejoy-sales-pipeline">Lihat kodenya di GitHub</a></p>
 </footer>
+<script type="application/json" id="cube">$cube</script>
 <script>
-const pick = document.getElementById("source");
-const show = () => document.querySelectorAll("[data-source]").forEach(s => { s.hidden = s.dataset.source !== pick.value; });
-pick.addEventListener("change", show);
-show();
+const $$ = id => document.getElementById(id);
+const all = (css, root = document) => [...root.querySelectorAll(css)];
+// every text the script writes goes through say, so dashboard/english.py can find it
+const say = (text, ...values) => text.replace(/\{(\d)\}/g, (_, i) => values[i]);
+const show = (el, on) => { el.hidden = !on; };
+
+// one step at a time, in the address bar so a step can be linked. Without script all steps are visible
+const links = all(".steps a");
+const steps = links.map(a => document.querySelector(a.hash));
+const openStep = () => {
+  const at = steps.findIndex(s => "#" + s.id === location.hash);
+  if (at < 0 && steps.some(s => s.hidden)) return;  // another anchor, such as the skip link
+  steps.forEach((s, i) => show(s, i === Math.max(at, 0)));
+  links.forEach((a, i) => i === Math.max(at, 0) ? a.setAttribute("aria-current", "step") : a.removeAttribute("aria-current"));
+  all(".lang a").forEach(a => { a.hash = location.hash; });  // the other language opens the same step
+  if (at >= 0) scrollTo(0, Math.min(scrollY, $$("top").offsetHeight));
+};
+addEventListener("hashchange", openStep);
+openStep();
+
+const showFile = () => all("[name=file]").forEach(r => show($$("file-" + r.value), r.checked));
+all("[name=file]").forEach(r => r.addEventListener("change", showFile));
+showFile();
+
+// one line per distributor and product. Definitions follow dashboard/metrics.py
+const cube = JSON.parse($$("cube").textContent);
+const toNumber = text => Number(text.replaceAll(",", ""));
+const lines = Object.entries(cube).flatMap(([source, d]) => d.rows.map(([weight, flavor, sold, returned, bonus, dpp, channel]) => ({
+  source, area: d.area, records: d.records, weight: String(weight), flavor, channel, sells: sold !== null,
+  sold: toNumber(sold ?? "0"), returned: toNumber(returned), bonus: toNumber(bonus), dpp: toNumber(dpp) })));
+const add = (rows, key) => rows.reduce((sum, r) => sum + r[key], 0);
+const net = rows => add(rows, "sold") - add(rows, "returned") + add(rows, "bonus");
+const sellers = rows => new Set(rows.filter(r => r.sells).map(r => r.source)).size;
+const rate = rows => {
+  const known = rows.filter(r => r.records), sold = add(known, "sold");
+  return sold ? add(known, "returned") / sold : null;
+};
+const count = n => n.toLocaleString(say("id-ID"));
+const decimals = (n, digits) => n.toLocaleString(say("id-ID"), { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const percent = r => r === null ? say("tidak tercatat") : r === 0 ? "0%"
+  : r > 0 && r < 0.0005 ? "<" + decimals(0.1, 1) + "%" : decimals(r * 100, 1) + "%";
+const rupiah = v => {
+  for (const [size, word] of [[1e9, say("miliar")], [1e6, say("juta")]])
+    if (Math.abs(v) >= size) return "Rp " + decimals(v / size, 2) + " " + word;
+  return "Rp " + count(v);
+};
+// outlets of the chosen distributors that bought any product the test accepts
+const outlets = accepts => Object.entries(cube).reduce((sum, [source, d]) =>
+  !inPlace(source, d) ? sum : sum + d.outlets.reduce((n, [basket, outlets]) =>
+    basket.some(i => accepts(String(d.rows[i][0]), d.rows[i][1])) ? n + outlets : n, 0), 0);
+const inPlace = (source, d) => ["", d.area].includes($$("area").value) && ["", source].includes($$("source").value);
+const setBar = (cell, share, text) => {
+  cell.querySelector(".bar").style.width = Math.min(Math.max(share, 0), 1) * 100 + "%";
+  cell.lastElementChild.textContent = text;
+};
+
+const goals = $goals;  // billion rupiah
+const setGoal = (el, value, goal) => {
+  const scale = Math.max(value, goal);
+  el.querySelector(".bar").style.width = Math.max(value / scale, 0) * 100 + "%";
+  el.querySelector(".mark").style.left = goal / scale * 100 + "%";
+};
+const setFlag = (el, on, met) => {
+  const flag = el.querySelector(".flag");
+  show(flag, on);
+  flag.className = "flag " + (met ? "met" : "below");
+  flag.textContent = met ? say("Tercapai") : say("Belum tercapai");
+};
+
+const fields = ["area", "source", "weight", "flavor"];
+const update = () => {
+  const area = $$("area").value;
+  all("option[data-area]", $$("source")).forEach(o => { o.disabled = o.hidden = !!area && o.dataset.area !== area; });
+  if ($$("source").selectedOptions[0].disabled) $$("source").value = "";
+
+  const picked = fields.filter(f => $$(f).value);
+  const hits = lines.filter(r => picked.every(f => r[f] === $$(f).value));
+  const names = picked.map(f => $$(f).selectedOptions[0].text).join(" / ");
+  $$("clear").disabled = !picked.length;
+  $$("scope").textContent = !picked.length ? say("Menampilkan semua data.") : hits.length ? say("Menampilkan {0}.", names) : say("Tidak ada data untuk {0}.", names);
+  show($$("results"), hits.length);
+  show($$("nothing"), !hits.length);
+  $$("why").textContent = say("{0}: tidak ada penjualan atau retur seperti ini di file. Coba rasa atau ukuran kemasan lain.", names);
+  if (!hits.length) return;
+
+  const weight = $$("weight").value, flavor = $$("flavor").value;
+  const deductions = weight || flavor ? 0 : Object.entries(cube)
+    .reduce((sum, [source, d]) => inPlace(source, d) ? sum + toNumber(d.deductions) : sum, 0);
+  const revenue = add(hits, "dpp") + deductions;
+  const place = $$("source").value ? cube[$$("source").value].area : area;
+  const goal = place ? goals[place] : Object.values(goals).reduce((a, b) => a + b);
+  // a target belongs to a whole area. A part of it is shown as a share, never as a miss
+  const whole = !$$("source").value && !weight && !flavor;
+  $$("revenue").textContent = rupiah(revenue);
+  setGoal($$("revenue-bar"), revenue, goal * 1e9);
+  setFlag($$("revenue-flag"), whole, revenue >= goal * 1e9);
+  $$("revenue-goal").textContent = place ? say("{0} dari target {2} Rp {1} miliar", percent(revenue / (goal * 1e9)), goal, place)
+    : say("{0} dari target Rp {1} miliar", percent(revenue / (goal * 1e9)), goal);
+  all("[data-goal]").forEach(li => {
+    const name = li.dataset.goal, target = goals[name] * 1e9, rows = hits.filter(r => r.area === name);
+    const value = add(rows, "dpp") + (weight || flavor ? 0 : Object.entries(cube)
+      .reduce((sum, [source, d]) => d.area === name && inPlace(source, d) ? sum + toNumber(d.deductions) : sum, 0));
+    show(li, rows.length);
+    li.querySelector(".value").textContent = rupiah(value);
+    setGoal(li, value, target);
+    setFlag(li.querySelector("h4"), whole, value >= target);
+    li.querySelector(".versus").textContent = say("{0} dari target Rp {1} miliar", percent(value / target), goals[name]);
+  });
+  const right = f => !flavor || f === flavor;
+  $$("active").textContent = count(outlets((w, f) => (!weight || w === weight) && right(f)));
+  const everyone = outlets(() => true), focus = outlets((w, f) => w === "$focus_weight" && right(f));
+  $$("reach").textContent = percent(everyone ? focus / everyone : 0);
+  setFlag($$("reach-flag"), !flavor, everyone && focus / everyone >= $reach_goal / 100);
+  $$("reach-bar").style.width = (everyone ? focus / everyone * 100 : 0) + "%";
+  $$("reach-text").textContent = flavor
+    ? say("{0} dari {1} outlet aktif membelinya dengan rasa {2}", count(focus), count(everyone), $$("flavor").selectedOptions[0].text.toLowerCase())
+    : say("{0} dari {1} outlet aktif membelinya", count(focus), count(everyone));
+
+  all("[data-chart]").forEach(table => {
+    const key = table.dataset.chart, whole = net(hits);
+    const bars = all("tr", table).map(tr => {
+      const rows = hits.filter(r => r[key] === tr.dataset.key);
+      show(tr, rows.length);
+      return { tr, any: rows.length > 0, units: net(rows) };
+    });
+    const longest = Math.max(1, ...bars.map(b => b.units));
+    if (key !== "weight") bars.sort((a, b) => b.any - a.any || b.units - a.units).forEach(b => b.tr.parentNode.append(b.tr));
+    bars.forEach(({ tr, units }) => {
+      tr.querySelector(".bar").style.width = Math.max(units / longest, 0) * 100 + "%";
+      tr.cells[2].textContent = count(units);
+      tr.cells[3].textContent = percent(whole ? units / whole : 0);
+    });
+  });
+
+  let newStores = 0, newPieces = 0;
+  all("tr[data-new]", $$("new-stores")).forEach(tr => {
+    const stores = Object.entries(cube).filter(([source, d]) => d.area === tr.dataset.new && inPlace(source, d))
+      .flatMap(([, d]) => d.new.filter(basket => !weight && !flavor || basket.some(i =>
+        (!weight || String(d.rows[i][0]) === weight) && right(d.rows[i][1])))).length;
+    const pieces = net(hits.filter(r => r.area === tr.dataset.new && r.channel === "$new_store"));
+    show(tr, stores);
+    tr.cells[1].textContent = count(stores);
+    tr.cells[2].textContent = count(pieces);
+    newStores += stores;
+    newPieces += pieces;
+  });
+  $$("new-total").cells[1].textContent = count(newStores);
+  $$("new-total").cells[2].textContent = count(newPieces);
+
+  $$("net").textContent = $$("total").textContent = count(net(hits));
+  $$("sold").textContent = count(add(hits, "sold"));
+  $$("returned").textContent = "- " + count(add(hits, "returned"));
+  $$("bonus").textContent = count(add(hits, "bonus"));
+  $$("rate").textContent = percent(rate(hits));
+  const asked = new Set(lines.filter(r => !area || r.area === area).map(r => r.source)).size;
+  $$("sellers").textContent = $$("source").value ? say("Hanya dari {0}", cube[$$("source").value].name)
+    : say("Dijual oleh {0} dari {1} distributor", sellers(hits), asked);
+
+  all("tbody", $$("products")).forEach(body => {
+    const pack = hits.filter(r => r.weight === body.dataset.weight), whole = net(pack);
+    show(body, pack.length);
+    all("tr[data-flavor]", body).map(tr => {
+      const rows = pack.filter(r => r.flavor === tr.dataset.flavor), units = net(rows), share = whole ? units / whole : 0;
+      show(tr, rows.length);
+      setBar(tr.cells[1], share, percent(share));
+      tr.cells[2].textContent = count(units);
+      tr.cells[3].textContent = sellers(rows);
+      tr.cells[4].textContent = percent(rate(rows));
+      return [units, tr];
+    }).sort((a, b) => b[0] - a[0]).forEach(([, tr]) => body.append(tr));
+  });
+
+  const found = all("tr", $$("returns")).map(tr => {
+    const rows = hits.filter(r => r.source === tr.dataset.returns);
+    return { tr, rate: rate(rows), units: add(rows, "returned") };
+  }).sort((a, b) => (b.rate ?? -1) - (a.rate ?? -1));
+  const longest = Math.max(...found.map(d => d.rate)) || 1;
+  found.forEach(d => {
+    show(d.tr, d.rate !== null);
+    setBar(d.tr.cells[2], d.rate / longest, percent(d.rate));
+    d.tr.cells[3].textContent = count(d.units);
+    $$("returns").append(d.tr);
+  });
+  const average = rate(hits), compare = found.filter(d => d.rate !== null).length > 1;
+  $$("returns-table").classList.toggle("averaged", compare);
+  $$("returns-table").style.setProperty("--average", average / longest);
+  $$("average-rate").textContent = percent(average);
+  show($$("average"), compare);
+  const silent = [...new Set(hits.filter(r => !r.records).map(r => cube[r.source].name))];
+  $$("without").textContent = silent.length
+    ? say("{0}: tidak ada retur yang tercatat.", silent.join(", ").replace(/, ([^,]*)$$/, " " + say("dan") + " $$1")) : "";
+
+  const source = $$("source").value;
+  show($$("pick-one"), !source);
+  all("[data-source]").forEach(s => show(s, s.dataset.source === source));
+};
+$$("filters").addEventListener("change", update);
+$$("filters").addEventListener("submit", e => e.preventDefault());
+$$("filters").addEventListener("reset", () => setTimeout(() => { update(); $$("area").focus({ preventScroll: true }); }));
+update();
 </script>
 </body>
 </html>

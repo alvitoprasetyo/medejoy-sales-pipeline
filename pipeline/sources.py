@@ -71,7 +71,7 @@ def standardize(row, layout_name):
         status = None if str(cells[65]).strip() == "Terkirim" else str(cells[65]).strip()
         if is_blank(cells[8]):
             date_col = 7  # not invoiced yet: use the order date
-    return {"customer_number": customer, "salesman_name": _field(layout, cells, "person"),
+    return {"customer_number": customer, "store": _field(layout, cells, "name"), "salesman_name": _field(layout, cells, "person"),
             "date": _date(layout, cells, date_col, row.number), "raw_product": _field(layout, cells, "product"),
             "qty": a.qty, "unit": str(a.unit or "").strip(), "gross": a.gross, "dpp": a.dpp, "vat": a.vat,
             "disc": a.disc, "status": status}

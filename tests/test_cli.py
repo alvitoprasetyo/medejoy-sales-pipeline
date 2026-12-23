@@ -24,7 +24,7 @@ def test_full_run(private, repo, capsys):
     assert "0 temuan" in out and "MAKMUR" not in out.upper()
     got = cells(repo)
     assert set(got) == {"data/raw/jateng-D01.xlsx", "data/raw/jateng-D02.xlsx", "data/raw/jateng-D03.xls",
-                        "data/raw/manifest.csv", "data/master/distributor.xlsx", "data/master/products-jateng.xlsx"}
+                        "data/raw/manifest.csv", "data/master/customers.xlsx", "data/master/distributor.xlsx", "data/master/products-jateng.xlsx"}
     assert not re.search(r"\b(UJI|ASLI|MEREKX|CONTOH)\b", str(got).upper())  # whole words: a fake name may hold "UJI"
     assert len(got["data/raw/jateng-D01.xlsx"][0][1]) == 41
     assert leak_check.main(["--private", str(private), "--repo", str(repo)]) == 0
@@ -36,6 +36,19 @@ def test_same_store_has_the_same_name_in_every_source(private, repo):
     names = [{r[c] for r in got[f"data/raw/jateng-{f}"][0][1][skip:]}
              for f, c, skip in (("D01.xlsx", 3, 1), ("D02.xlsx", 3, 1), ("D03.xls", 2, 0))]
     assert names[0] == names[1] == names[2] and len(names[0]) == 3
+
+
+def test_customer_list_uses_the_same_fake_customers(private, repo):
+    run(private, repo)
+    got = cells(repo)
+    raw = got["data/raw/jateng-D01.xlsx"][0][1]
+    by_store = {r[3]: r[2] for r in raw[1:]}
+    head, first, second, *rest = got["data/master/customers.xlsx"][0][1]
+    assert head == ["distributor", "customer_number", "customer_name", "channel"]
+    assert by_store[first[2]] == first[1] and first[3] == "MTI 2"  # known by its number
+    assert second[1] is None and second[2] in by_store and second[3] == "NKA"  # known by its name only
+    # the store without a sale is left out, and a channel that is not a known word is never copied
+    assert [r[3] for r in rest] == [None, "GT"]
 
 
 def test_public_manifest(private, repo):
@@ -71,7 +84,7 @@ def test_second_file_of_one_source(private, repo):
     raw = private / "mentah" / "jateng"
     (raw / "jateng-2-aaa.xlsx").write_bytes((raw / "jateng-1-aaa.xlsx").read_bytes())
     with (private / "manifest.csv").open("a", encoding="utf8") as f:
-        f.write("D01,jateng-2-aaa.xlsx,jateng,aaa,L20,\n")
+        f.write("D01,jateng-2-aaa.xlsx,jateng,aaa,L20,,ALFA UJI\n")
     assert run(private, repo) == 0
     got = cells(repo)
     assert got["data/raw/jateng-D01.xlsx"] == got["data/raw/jateng-D01-2.xlsx"]

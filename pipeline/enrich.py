@@ -1,17 +1,20 @@
-"""Match products, convert units to pieces and build the 23 output columns."""
+"""Match products, convert units to pieces and build the 24 output columns."""
 import math
 import re
 from collections import Counter, defaultdict
 from dataclasses import dataclass
+from statistics import median
 
-from anonymize.anonymize import is_blank
+from anonymize.anonymize import is_blank, store_key
 from anonymize.leak_check import clean
 from pipeline.sources import INCL, number
 
-COLUMNS = ("area distributor customer_number city sales_district salesman_name date year month product_code "
+COLUMNS = ("area distributor customer_number channel city sales_district salesman_name date year month product_code "
            "product_name packaging weight_gram flavor qty uom qty_pcs unit_price discount dpp vat net_price type").split()
 UNITS = {u: std for std, names in {"PCS": "PCS PCH POUCH BAG", "PACK": "PACK PAK", "CRT": "CRT CTN KARTON KRT DUS",
                                    "PACK/CRT": "PACK/CRT"}.items() for u in names.split()}
+CARTON_BY_PRICE = "satuan diubah ke karton karena harganya"
+NEW_STORE = "kosong"  # channel of a customer that is not in the customer list yet
 WEIGHT = re.compile(r"(?<![\d.,])(\d+)\s*(KG|GRAM|GRM|GR|G)(?![A-WYZ])")
 
 
@@ -105,8 +108,11 @@ def enrich(rec, item, matcher, distributors):
     else:
         kind = "R" if qty < 0 or dpp < 0 else "B" if dpp == 0 else "I"
     master = distributors[item.source]
-    values = [item.area.capitalize(), master["distributor"], rec["customer_number"], master["city"], master["sales_district"],
-              rec["salesman_name"], rec["date"], rec["date"].year, rec["date"].month, product.code, product.name,
+    channels = master["channels"]
+    channel = (channels.get(("number", clean(rec["customer_number"])))
+               or channels.get(("name", store_key(rec["store"])), NEW_STORE))
+    values = [item.area.capitalize(), master["distributor"], rec["customer_number"], channel, master["city"],
+              master["sales_district"], rec["salesman_name"], rec["date"], rec["date"].year, rec["date"].month, product.code, product.name,
               product.packaging, product.weight_gram, product.flavor, _tidy(qty), uom, _tidy(qty_pcs), _tidy(unit_price),
               _money(qty * (unit_price or 0) - dpp), dpp, vat, _money(dpp + vat), kind]
     return dict(zip(COLUMNS, values)), issues
@@ -124,6 +130,28 @@ def _pieces(qty, unit, product, issues):
         uom = "PCS"
     size = {"PCS": 1, "PACK": product.pcs_per_pack, "CRT": product.pcs_per_crt}[uom]
     return uom, None if size is None else round(qty * size, 4)
+
+
+def cartons_by_price(rows, matcher):
+    """Rows counted per pack only because their file has no unit: one that costs a full carton is a carton.
+
+    Changes those rows and returns them. The money stays the same."""
+    sizes = {p.code: p for p in matcher.products.values()}
+    priced = defaultdict(list)
+    for row in rows:
+        if row["uom"] == "PACK" and row["unit_price"]:
+            priced[row["product_code"]].append(row)
+    changed = []
+    for code, group in priced.items():
+        product = sizes[code]
+        if not product.pcs_per_crt:
+            continue
+        carton = median(r["unit_price"] for r in group) * product.pcs_per_crt / product.pcs_per_pack
+        for row in group:
+            if math.isclose(row["unit_price"], carton, rel_tol=0.01) and product.pcs_per_crt > product.pcs_per_pack:
+                row["uom"], row["qty_pcs"] = "CRT", _tidy(round(row["qty"] * product.pcs_per_crt, 4))
+                changed.append(row)
+    return changed
 
 
 def _undo_discount(dpp, qty, disc, product, issues):

@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 import pandas as pd
 
+from pipeline.read import REPEATED
 from pipeline.sources import SOURCE_VALUE, VAT, value_of
 
 ROW_TOLERANCE = 0.01  # rupiah
@@ -72,7 +73,9 @@ def _check_source(res):
             (money["vat"] - VAT * money["dpp"]).abs() > (money["dpp"].abs() / 1000).clip(lower=2)))
         per_pcs = (qty * price / money["qty_pcs"]).where((money["qty_pcs"] > 0) & (price > 0))
         median = per_pcs.groupby(frame["product_name"]).transform("median")
-        note(reported, "harga per pcs jauh dari median", (per_pcs > 3 * median) | (per_pcs < median / 3))
+        far = (per_pcs > 3 * median) | (per_pcs < median / 3)
+        reported.extend(("harga per pcs jauh dari median", f"{price:.2f} per pcs, median {middle:.2f}", n)
+                        for price, middle, n in zip(per_pcs[far], median[far], frame["row"][far]))
 
     output = frame["net_price" if SOURCE_VALUE[res.layout].with_vat else "dpp"].astype(float).sum()
     dropped = sum(d.value for d in res.dropped)
@@ -81,7 +84,8 @@ def _check_source(res):
     difference = res.raw - output - dropped
     if not abs(difference) <= SOURCE_TOLERANCE:
         failed.append(("total nilai tidak cocok", "", 0))
-    if res.total is not None and not abs(res.total - output) <= SOURCE_TOLERANCE:
+    repeated = sum(d.value for d in res.dropped if d.reason == REPEATED)  # the file's own total includes them
+    if res.total is not None and not abs(res.total - output - repeated) <= SOURCE_TOLERANCE:
         failed.append(("baris total di file tidak cocok", "", 0))
     for d in res.dropped:
         if d.reason == "tidak dikenal, ada nilai uang":

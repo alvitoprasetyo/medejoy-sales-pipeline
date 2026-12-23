@@ -7,15 +7,15 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from dashboard.metrics import (ISSUES, REASONS, Data, Units, distributor, load, products, quality, return_rate,
-                               units)
+from dashboard.metrics import (ISSUES, REASONS, Data, Units, channels, cube, distributor, far_prices, load, new_stores, outlets, products,
+                               quality, return_rate, units)
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 SALES = DATA / "output" / "sales-all.csv"
 
 
 def sale(source="D01", type="I", qty_pcs=100, weight_gram=6, flavor="SPICY", dpp=1000.0, discount=0.0, **more):
-    return {"source": source, "area": "Jatim", "customer_number": "C1", "salesman_name": "A", "weight_gram": weight_gram,
+    return {"source": source, "distributor": source, "area": "Jatim", "customer_number": "C1", "channel": "GT", "salesman_name": "A", "weight_gram": weight_gram,
             "flavor": flavor, "qty_pcs": qty_pcs, "discount": discount, "dpp": dpp, "vat": dpp * 0.11,
             "net_price": dpp * 1.11, "type": type} | more
 
@@ -70,6 +70,37 @@ def test_distributors_that_only_returned_a_product_do_not_sell_it():
     assert list(table.distributors) == [1]
 
 
+def test_outlets_count_buyers_once_per_distributor():
+    rows = pd.DataFrame([
+        sale(), sale(flavor="HONEY"), sale(weight_gram=54),  # one outlet, three products
+        sale("D02"),  # same code at another distributor is another outlet
+        sale(customer_number="C2", weight_gram=54, type="R", qty_pcs=-1),  # only returned
+        sale(customer_number="C3", weight_gram=54, type="B"),  # only got a bonus
+        sale(customer_number="C4", flavor=None, qty_pcs=0)])  # only a price deduction
+    assert outlets(rows) == (2, 1)
+    assert [n for d in cube(rows).values() for _, n in d["outlets"]] == [1, 1]
+
+
+def test_channels_count_customers_per_distributor_and_end_with_new_stores():
+    rows = pd.DataFrame([sale(channel="kosong"), sale("D02", channel="kosong"), sale(customer_number="C2"),
+                         sale(customer_number="C2"), sale("D02", customer_number="C3", channel="MTI")])
+    assert channels(rows) == [("GT", 1, 2), ("MTI", 1, 1), ("kosong", 2, 2)]
+
+
+def test_new_stores_are_counted_per_area():
+    rows = pd.DataFrame([sale(channel="kosong"), sale(channel="kosong", flavor="HONEY"), sale(customer_number="C2"),
+                         sale("D02", channel="kosong", type="R", qty_pcs=-10)])
+    assert new_stores(rows) == [("Jatim", 2, 190)]  # the same code at two distributors is two stores
+    assert [len(d["new"]) for d in cube(rows).values()] == [1, 1]
+
+
+def test_far_price_finds_its_sales_row():
+    d = data(sale(), sale(customer_number="C2"), dropped=[("D01", 1, "judul", 0)],
+             issues=[("harga per pcs jauh dari median", "D01", "60.50 per pcs, median 10.00", 3, 1)])
+    (row, number, price, median), = far_prices(d)
+    assert (row["customer_number"], number, price, median) == ("C2", 3, 60.5, 10)
+
+
 def test_deduction_rows_count_in_dpp_only():
     d = data(sale(), sale(qty_pcs=0, flavor=None, dpp=-50.0, discount=50.0))
     assert distributor(d, "D01")["dpp_net"] == 950
@@ -93,7 +124,7 @@ def test_no_discount_is_none():
 def test_notes_name_what_applies():
     issue = [("belum Terkirim, tetap dihitung", "D12", "Kirim", 1, 1500)]
     notes = " ".join(distributor(data(sale("D12"), issues=issue), "D12")["notes"])
-    assert "11%" in notes and "store name" in notes and "1,500" in notes
+    assert "11%" in notes and "nama toko" in notes and "1,500" in notes
     assert distributor(data(sale("D01")), "D01")["notes"] == []
 
 
@@ -133,18 +164,18 @@ def test_every_current_reason_and_issue_is_translated(repo):
 
 def test_repo_totals(repo, by_hand):
     u, q = units(repo.sales), quality(repo)
-    assert u == Units(6_496_379, 103_351, 42, 6_393_070)
+    assert u == Units(6_495_437, 103_218, 42, 6_392_261)
     assert u.net == sum(t["qty_pcs"] for t in by_hand.values())
     assert u.returned == -sum(t["pcs R"] for t in by_hand.values())
     assert (q["sources"], q["matched"], q["raw_rows"], q["output_rows"], q["dropped_rows"]) == (
-        31, 31, 61_077, 60_355, 722)
+        31, 31, 61_077, 60_279, 798)
     assert q["output_rows"] == sum(t["rows"] for t in by_hand.values()) == len(repo.sales)
     assert sum(n for _, n in q["dropped_reasons"]) == q["dropped_rows"]
     recording = [t for t in by_hand.values() if t["pcs R"]]
     assert len(recording) == 20
     by_hand_rate = -sum(t["pcs R"] for t in recording) / sum(t["pcs I"] for t in recording)
     assert return_rate(repo.sales) == pytest.approx(float(by_hand_rate))
-    assert round(return_rate(repo.sales), 4) == 0.0266
+    assert round(return_rate(repo.sales), 4) == 0.0265
     assert products(repo.sales).net_pcs.sum() == u.net
 
 
@@ -174,8 +205,17 @@ def test_unknown_distributor_stops(tmp_path):
         load(tmp_path)
 
 
+def test_unknown_product_stops_but_a_deduction_does_not(tmp_path):
+    head = "distributor,customer_number,qty,flavor\nCV. UJI,1,0,\n"
+    write_output(tmp_path, head)
+    assert len(load(tmp_path).sales) == 1
+    (tmp_path / "output" / "sales-all.csv").write_text(head + "CV. UJI,1,2,\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="1 row has an unknown product"):
+        load(tmp_path)
+
+
 def test_name_that_looks_like_a_missing_value_is_kept(tmp_path):
-    write_output(tmp_path, "distributor,customer_number,salesman_name,qty\nCV. UJI,NA,None,\n")
+    write_output(tmp_path, "distributor,customer_number,salesman_name,qty,flavor\nCV. UJI,NA,None,,SPICY\n")
     row = load(tmp_path).sales.iloc[0]
     assert (row.customer_number, row.salesman_name) == ("NA", "None")
     assert pd.isna(row.qty)

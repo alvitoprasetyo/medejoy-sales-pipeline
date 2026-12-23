@@ -1,32 +1,32 @@
 source,file,area,distributor,layout,principal_match
-D01,jatim-D01.xlsx,jatim,CV. LONAPU MUWU,L20,
-D02,balnus-D02.xlsx,balnus,CV. BEKABU DADU,L02,
-D03,balnus-D03.xlsx,balnus,CV. MODEJA GUNO,L01,
-D04,jateng-D04.xlsx,jateng,CV. TIPEME JOPE,L07,
-D05,jateng-D05.xlsx,jateng,CV. SUBUBI KISU,L11,MEDEJOY
-D06,balnus-D06.xlsx,balnus,CV. WIGIWO PODO,L06,
-D07,jateng-D07.xlsx,jateng,CV. LAJEGE RORU,L09,
-D08,jateng-D08.xlsx,jateng,CV. TUTAJE BABO,L08,
-D09,jatim-D09.xlsx,jatim,CV. KATIDU RABA,L14,MEDEJOY
-D10,jatim-D10.xlsx,jatim,CV. LUMAMI TOTI,L19,
-D11,jateng-D11.xlsx,jateng,CV. JITEJU WUPE,L16,
-D12,jatim-D12.xlsx,jatim,CV. PADIPO JASE,L22,
-D13,jatim-D13.xlsx,jatim,CV. TIKUPU NEBE,L20,
-D14,jateng-D14.xlsx,jateng,CV. MOMISA DESA,L10,
-D15,jateng-D15.xlsx,jateng,CV. MUROWA GISU,L13,MEDEJOY
-D16,balnus-D16.xlsx,balnus,CV. SUTUNE NAPA,L03,
-D17,jateng-D17.xlsx,jateng,CV. RATORE LESO,L15,
-D18,balnus-D18.xlsx,balnus,CV. MIPOLO MUGI,L05,
-D19,jatim-D19.xlsx,jatim,CV. KIROBA SOLU,L13,MEDEJOY
-D20,balnus-D20.xlsx,balnus,CV. KODAJI MUWU,L04,
-D21,jateng-D21.xlsx,jateng,CV. LERUNU SINU,L13,MEDEJOY
-D22,jateng-D22.xlsx,jateng,CV. BAJEKI SOSE,L14,MEDEJOY
-D23,jatim-D23.xlsx,jatim,CV. LUMUKU RUPE,L19,
-D24,jatim-D24.xlsx,jatim,CV. TIJORU DOBE,L14,MEDEJOY
-D25,jateng-D25.xlsx,jateng,CV. MIJITU WEKI,L12,
-D26,jatim-D26.xls,jatim,CV. LANADE MANO,L21,
-D27,jateng-D27.xlsx,jateng,CV. SOSURU TUPA,L14,MEDEJOY
-D28,jatim-D28.xlsx,jatim,CV. POSIGO KURA,L22,
-D29,jatim-D29.xlsx,jatim,CV. DELOWE SUJO,L18,
-D30,jatim-D30.xlsx,jatim,CV. BUSUKE MUGO,L17,
-D31,jatim-D31.xlsx,jatim,CV. DADISO PODI,L13,MEDEJOY
+D01,jatim-D01.xlsx,jatim,Alpukat,L20,
+D02,balnus-D02.xlsx,balnus,Anggur,L02,
+D03,balnus-D03.xlsx,balnus,Apel,L01,
+D04,jateng-D04.xlsx,jateng,Belimbing,L07,
+D05,jateng-D05.xlsx,jateng,Ceri,L11,MEDEJOY
+D06,balnus-D06.xlsx,balnus,Delima,L06,
+D07,jateng-D07.xlsx,jateng,Duku,L09,
+D08,jateng-D08.xlsx,jateng,Durian,L08,
+D09,jatim-D09.xlsx,jatim,Jambu,L14,MEDEJOY
+D10,jatim-D10.xlsx,jatim,Jeruk,L19,
+D11,jateng-D11.xlsx,jateng,Kedondong,L16,
+D12,jatim-D12.xlsx,jatim,Kelapa,L22,
+D13,jatim-D13.xlsx,jatim,Kelengkeng,L20,
+D14,jateng-D14.xlsx,jateng,Kurma,L10,
+D15,jateng-D15.xlsx,jateng,Leci,L13,MEDEJOY
+D16,balnus-D16.xlsx,balnus,Lemon,L03,
+D17,jateng-D17.xlsx,jateng,Mangga,L15,
+D18,balnus-D18.xlsx,balnus,Manggis,L05,
+D19,jatim-D19.xlsx,jatim,Markisa,L13,MEDEJOY
+D20,balnus-D20.xlsx,balnus,Melon,L04,
+D21,jateng-D21.xlsx,jateng,Nanas,L13,MEDEJOY
+D22,jateng-D22.xlsx,jateng,Nangka,L14,MEDEJOY
+D23,jatim-D23.xlsx,jatim,Pepaya,L19,
+D24,jatim-D24.xlsx,jatim,Persik,L14,MEDEJOY
+D25,jateng-D25.xlsx,jateng,Pir,L12,
+D26,jatim-D26.xls,jatim,Pisang,L21,
+D27,jateng-D27.xlsx,jateng,Rambutan,L14,MEDEJOY
+D28,jatim-D28.xlsx,jatim,Salak,L22,
+D29,jatim-D29.xlsx,jatim,Sawo,L18,
+D30,jatim-D30.xlsx,jatim,Semangka,L17,
+D31,jatim-D31.xlsx,jatim,Sirsak,L13,MEDEJOY

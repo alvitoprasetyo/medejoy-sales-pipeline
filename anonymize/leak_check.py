@@ -28,6 +28,7 @@ UNITS = {"GR", "GRAM", "GRM", "G", "KG"}
 MONTHS = "JAN FEB MAR APR MEI MAY JUN JUL AGU AUG SEP OKT OCT NOV DES DEC".split()
 PLACE_TITLES = {"area", "kota", "sales district", "wilayah", "sales area"}
 MASTER_TITLES = "product_id product_name packaging gramasi varian pcs_per_crt pack_per_crt pcs_per_pack".split()
+CHANNELS = ("GT", "MTI", "MTI 2", "NKA", "SUBDIST")  # sales channels, the same words at every company
 CODE_ROLES = {"cust", "code", "invoice", "pcode"}
 VALUE_ROLES = {"num", "money", "disc", "date", "word"}
 NUMERIC = re.compile(r"[\d.,:/ +%#()*-]+")
@@ -123,7 +124,7 @@ def collect(manifest, tables, private, layouts=LAYOUTS):
     # compared by words, like the phrase search: "KD_BARANG" and "KD BARANG" are the same title
     public_texts = {tokens(t) for layout in layouts.values()
                     for t in [*filter(None, layout.header), *layout.titles.values(), layout.sheet]}
-    public_texts |= set(map(tokens, [*private.get("public", ()), *MASTER_TITLES, *(i["area"] for i in manifest)]))
+    public_texts |= set(map(tokens, [*private.get("public", ()), *MASTER_TITLES, *CHANNELS, *(i["area"] for i in manifest)]))
     texts, places, own, seen = set(), set(), {}, set()
 
     def add(value, code=False):

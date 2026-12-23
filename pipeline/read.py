@@ -4,10 +4,13 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
-from anonymize.anonymize import RunError, classify, guard, is_blank, is_number
+from anonymize.anonymize import RunError, classify, guard, is_blank, is_number, store_key
 from anonymize.excel_io import read_sheets
 from anonymize.layouts import LAYOUTS
 from anonymize.leak_check import clean
+from pipeline.sources import number as value_in  # "number" is the row number here
+
+REPEATED = "baris kembar"
 
 
 @dataclass(frozen=True)
@@ -22,7 +25,7 @@ class Item:
 @dataclass(frozen=True)
 class Folder:
     items: list
-    distributors: dict  # source -> distributor, city, sales_district
+    distributors: dict  # source -> distributor, city, sales_district, channels
     products: dict  # area -> product rows
     rules: dict
 
@@ -67,6 +70,10 @@ def load_folder(root):
         table = _records(read_sheets(root / "master" / "distributor.xlsx")[0][1])
         distributors = {clean(r["code"]): {"distributor": r["distributor"], "city": r["kota"],
                                            "sales_district": r["sales district"]} for r in table if r["code"]}
+    with guard("masterdata customer"):
+        channels = _channels(_records(read_sheets(root / "master" / "customers.xlsx")[0][1]))
+        for shop in distributors.values():
+            shop["channels"] = channels.get(shop["distributor"], {})
     with guard("masterdata produk"):
         products = {p.stem.removeprefix("products-"): [r for r in _records(read_sheets(p)[0][1])
                                                        if not is_blank(r["product_name"])]
@@ -75,6 +82,21 @@ def load_folder(root):
         if item.source not in distributors:
             raise RunError(f"{item.source}: tidak ada di masterdata distributor")
     return Folder(items, distributors, products, rules)
+
+
+def _channels(records):
+    """Return distributor -> {("number", code) or ("name", store): channel}. The first line of a customer counts."""
+    out = {}
+    for r in records:
+        if is_blank(r["channel"]):
+            continue
+        channel = "MTI" if clean(r["channel"]) == "MTI 2" else clean(r["channel"])
+        known = out.setdefault(r["distributor"], {})
+        if not is_blank(r["customer_number"]):
+            known.setdefault(("number", clean(r["customer_number"])), channel)
+        if not is_blank(r["customer_name"]):
+            known.setdefault(("name", store_key(r["customer_name"])), channel)
+    return out
 
 
 def _records(rows):
@@ -93,7 +115,7 @@ def read_source(item):
         for number, (cells, (kind, _)) in enumerate(zip(rows, classify(rows, layout, item.principal_match)), 1):
             if kind != "data":
                 reason = "kosong" if kind == "jarak" else kind
-                if kind == "tidak dikenal" and any(_has_value(cells[c]) for c, r in layout.roles.items() if r == "money"):
+                if kind == "tidak dikenal" and any(value_in(cells[c]) for c, r in layout.roles.items() if r == "money"):
                     reason = "tidak dikenal, ada nilai uang"
                 dropped.append(Dropped(number, reason))
                 continue
@@ -104,7 +126,3 @@ def read_source(item):
                 above[c] = cells[c]
             data.append(Row(number, cells, any(is_number(cells[c]) for c in alt_cols)))
     return Source(data, dropped, rows)
-
-
-def _has_value(v):
-    return is_number(v) and v != 0

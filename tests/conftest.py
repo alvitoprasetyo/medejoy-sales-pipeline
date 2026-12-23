@@ -78,14 +78,19 @@ def private(tmp_path):
         ["product_id", "product_name", "packaging", "gramasi", "varian", *"abcdef", "pcs_per_crt", "pack_per_crt",
          "pcs_per_pack"],
         ["MRK-60", "MEREKX CLT 60 GR", "PCS", "60 GR", "LATTE", 1, 2, 3, 4, 5, 6, 48, "-", "-"]])
+    head = ["DIST", "CUSTOMER NUMBER", "CUSTOMER NAME", "ALAMAT OUTLET", "CHANNEL"]
+    write_xlsx(folder / "masterdata_customers.xlsx", "jateng", [
+        head, ["ALFA UJI", "A000", STORES[0], "JL ASLI", "MTI 2"], ["ALFA UJI", "A999", STORES[1], "JL ASLI", "NKA"],
+        ["ALFA UJI", "A998", "TOKO SEPI UJI", "JL ASLI", "GT"], ["BETA UJI", "B000", STORES[0], None, "RAHASIA"],
+        ["GAMA UJI", None, STORES[2], None, "GT"]])
     write_xlsx(folder / "unique_nama_barang.xlsx", "Sheet1", [
         ["a", "b", "VARIAN", "GRAMASI", "PRODUCT NAME", "PRODUCT ID"],
         ["MEREKX CLT 60 GR", None, "ROASTED", "54 GR", "MEDEJOY ROASTED 54 GR", "MJ-ROA-54"]])
     (folder / "private_words.json").write_text(json.dumps(PRIVATE), encoding="utf8")
     (folder / "manifest.csv").write_text(
-        "source,file,area,code,layout,principal_match\n"
-        "D01,jateng-1-aaa.xlsx,jateng,aaa,L20,\nD02,jateng-1-bbb.xlsx,jateng,bbb,L20,\n"
-        "D03,jateng-1-ccc.xls,jateng,ccc,L21,\n", encoding="utf8")
+        "source,file,area,code,layout,principal_match,customer_dist\n"
+        "D01,jateng-1-aaa.xlsx,jateng,aaa,L20,,ALFA UJI\nD02,jateng-1-bbb.xlsx,jateng,bbb,L20,,BETA UJI\n"
+        "D03,jateng-1-ccc.xls,jateng,ccc,L21,,Gama Uji\n", encoding="utf8")
     return folder
 
 

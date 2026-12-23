@@ -38,6 +38,10 @@ def make_public(folder):
     write_xlsx(master / "products-jateng.xlsx", "Sheet1", [
         ["product_id", "product_name", "packaging", "gramasi", "varian", "pcs_per_crt", "pack_per_crt", "pcs_per_pack"],
         ["MRK-60", "MEREKX CLT 60 GR", "PCS", "60 GR", "LATTE", 48, "-", "-"]])
+    write_xlsx(master / "customers.xlsx", "Sheet1", [
+        ["distributor", "customer_number", "customer_name", "channel"], ["CV. A", "C1", "TOKO 1", "MTI 2"],
+        ["CV. A", "C1", "TOKO 1", "GT"], ["CV. A", None, "TOKO 2", "NKA"], ["CV. B", "C3", "TOKO 3", "GT"],
+        ["CV. A", "C4", None, None]])
     (folder / "product_rules.json").write_text(json.dumps(RULES), encoding="utf8")
     return folder
 
@@ -45,12 +49,15 @@ def make_public(folder):
 def test_load_folder(tmp_path):
     folder = load_folder(make_public(tmp_path / "data"))
     assert [i.source for i in folder.items] == ["D01"]
-    assert folder.distributors["D01"] == {"distributor": "CV. A", "city": "KOTA A", "sales_district": "DISTRIK A"}
+    assert folder.distributors["D01"] == {
+        "distributor": "CV. A", "city": "KOTA A", "sales_district": "DISTRIK A",
+        "channels": {("number", "C1"): "MTI", ("name", "TOKO 1"): "MTI", ("name", "TOKO 2"): "NKA"}}
     assert [r["product_id"] for r in folder.products["jateng"]] == ["MRK-60"]
 
 
 @pytest.mark.parametrize("name, message", [
-    ("product_rules.json", "product_rules.json: file tidak ada"), ("raw/manifest.csv", "manifest.csv: file tidak ada")])
+    ("product_rules.json", "product_rules.json: file tidak ada"), ("raw/manifest.csv", "manifest.csv: file tidak ada"),
+    ("master/customers.xlsx", "masterdata customer: file tidak ada")])
 def test_missing_file_is_named(tmp_path, name, message):
     root = make_public(tmp_path / "data")
     (root / name).unlink()
@@ -96,6 +103,14 @@ def test_other_principal_keeps_its_value(tmp_path):
     source = read_source(item(sheet(tmp_path, "L11", rows), "L11", "KITA"))
     assert [(d.reason, d.number) for d in source.dropped] == [("judul", 1), ("principal lain", 3), ("kosong", 4)]
     assert len(source.data) + len(source.dropped) == len(source.rows)
+
+
+@pytest.mark.parametrize("value, reason", [
+    ("217779.77", "tidak dikenal, ada nilai uang"), (5, "tidak dikenal, ada nilai uang"), ("0.00", "tidak dikenal")])
+def test_unknown_row_with_money_as_text_or_number(tmp_path, value, reason):
+    path = tmp_path / "a.xlsx"
+    write_xlsx(path, "S", [cells(19, {7: "K", 17: "1.00"}), cells(19, {2: "TOKO", 17: value})])
+    assert [d.reason for d in read_source(item(path, "L21")).dropped] == [reason]
 
 
 @pytest.mark.parametrize("name", LAYOUTS)

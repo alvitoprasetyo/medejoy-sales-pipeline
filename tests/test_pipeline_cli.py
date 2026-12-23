@@ -126,18 +126,20 @@ def test_screen_never_shows_values_or_names(tmp_path, capsys, change):
     assert "D01" in screen
 
 
-def test_repeated_rows_are_reported_and_kept(tmp_path, capsys):
+def test_repeated_rows_are_dropped_with_a_reason(tmp_path, capsys):
     root = folder(tmp_path, [line(1), line(1), line(2)])
     assert cli.main(["--data", str(root)]) == 0
-    assert "baris kembar: 1 baris" in capsys.readouterr().out
-    assert len(table(root / "output" / "sales-all.csv")) == 3
+    assert "D01: mentah 4, hasil 2, dibuang 2, cocok" in capsys.readouterr().out
+    assert [r["channel"] for r in table(root / "output" / "sales-all.csv")] == ["MTI", "NKA"]
+    assert [(r["row"], r["reason"], r["value"]) for r in table(root / "output" / "quality" / "dropped_rows.csv")] == [
+        ("1", "judul", "0.0"), ("3", "baris kembar", "111000.0")]
 
 
 def test_repo_data():
     """The published result belongs to the published data and passed every check."""
     lines = table(REPO / "data" / "output" / "quality" / "reconciliation.csv")
     assert len(lines) == 31 and all(r["match"] == "True" for r in lines)
-    assert sum(int(r["output_rows"]) for r in lines) == 60355
+    assert sum(int(r["output_rows"]) for r in lines) == 60279
     assert json.loads((REPO / "data" / "product_rules.json").read_text(encoding="utf8"))["flavors"]
 
 

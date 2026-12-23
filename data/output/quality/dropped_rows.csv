@@ -1,6 +1,7 @@
 source,row,reason,value
 D01,1,judul,0.0
 D02,1,judul,0.0
+D02,336,baris kembar,-16412.0
 D03,1,judul,0.0
 D03,2,judul,0.0
 D03,3,judul,0.0
@@ -83,6 +84,23 @@ D09,6,judul,0.0
 D09,7,judul,0.0
 D09,8,judul,0.0
 D09,9,judul,0.0
+D09,12,baris kembar,-4491.267782381586
+D09,13,baris kembar,-4491.267782381586
+D09,379,baris kembar,-4582.93
+D09,380,baris kembar,-4582.93
+D09,381,baris kembar,-4582.93
+D09,479,baris kembar,-10016.5
+D09,486,baris kembar,-4582.93
+D09,488,baris kembar,-4582.93
+D09,696,baris kembar,-4582.93
+D09,699,baris kembar,-4582.93
+D09,715,baris kembar,-4491.267782381586
+D09,890,baris kembar,-4582.93
+D09,892,baris kembar,-4582.93
+D09,893,baris kembar,-4582.93
+D09,1186,baris kembar,-9816.17
+D09,1187,baris kembar,-9816.17
+D09,1188,baris kembar,-9816.17
 D10,1,judul,0.0
 D10,2,judul,0.0
 D10,3,judul,0.0
@@ -90,19 +108,43 @@ D10,4,kosong,0.0
 D11,1,judul,0.0
 D11,2,judul,0.0
 D11,3,judul,0.0
+D11,1004,baris kembar,29410.8
+D11,2043,baris kembar,29410.8
+D11,2044,baris kembar,58821.7
+D11,2045,baris kembar,29410.8
+D11,2582,baris kembar,50586.8
 D12,1,judul,0.0
 D12,2,judul,0.0
 D12,3,judul,0.0
 D12,4,judul,0.0
 D12,5,judul,0.0
+D12,78,baris kembar,28976.8
 D12,1314,total,124028186.31
 D13,1,judul,0.0
+D13,479,baris kembar,173763.0
+D13,2270,baris kembar,173763.0
+D13,2273,baris kembar,86881.0
+D13,3004,baris kembar,189684.0
 D14,1,judul,0.0
 D14,2,judul,0.0
 D14,3,judul,0.0
 D14,4,judul,0.0
 D14,5,judul,0.0
 D15,1,judul,0.0
+D15,48,baris kembar,122305.0
+D15,611,baris kembar,12480.0
+D15,1145,baris kembar,75886.0
+D15,1517,baris kembar,15322.0
+D15,3138,baris kembar,71456.0
+D15,3214,baris kembar,17864.0
+D15,3510,baris kembar,17864.0
+D15,3762,baris kembar,17864.0
+D15,4101,baris kembar,35728.0
+D15,4709,baris kembar,30728.0
+D15,4717,baris kembar,20486.0
+D15,4857,baris kembar,20486.0
+D15,5135,baris kembar,30728.0
+D15,6006,baris kembar,7661.0
 D16,1,judul,0.0
 D16,3,qty dan nilai nol,0.0
 D16,11,qty dan nilai nol,0.0
@@ -235,9 +277,20 @@ D18,2983,qty dan nilai nol,0.0
 D18,2993,qty dan nilai nol,0.0
 D18,2994,qty dan nilai nol,0.0
 D19,1,judul,0.0
+D19,94,baris kembar,31044.3
+D19,818,baris kembar,24308.1
 D20,1,judul,0.0
 D20,417,total,723111773.8641292
 D21,1,judul,0.0
+D21,856,baris kembar,25502.0
+D21,860,baris kembar,25502.0
+D21,862,baris kembar,25502.0
+D21,1552,baris kembar,29732.0
+D21,1590,baris kembar,59465.0
+D21,1640,baris kembar,19821.0
+D21,1891,baris kembar,19821.0
+D21,2391,baris kembar,68201.0
+D21,2601,baris kembar,17050.0
 D22,1,judul,0.0
 D22,2,judul,0.0
 D22,3,judul,0.0
@@ -247,6 +300,12 @@ D22,6,judul,0.0
 D22,7,judul,0.0
 D22,8,judul,0.0
 D22,9,judul,0.0
+D22,22,baris kembar,-8046.46
+D22,376,baris kembar,-10224.67
+D22,597,baris kembar,-10224.67
+D22,725,baris kembar,-2108.18
+D22,726,baris kembar,-2108.18
+D22,884,baris kembar,-8046.46
 D23,1,judul,0.0
 D23,2,judul,0.0
 D23,3,judul,0.0
@@ -263,6 +322,10 @@ D24,9,judul,0.0
 D25,1,judul,0.0
 D25,2,judul,0.0
 D25,3,judul,0.0
+D25,3197,baris kembar,-108940.0
+D25,3382,baris kembar,108940.0
+D26,24,baris kembar,21777.98
+D26,771,baris kembar,20411.36
 D27,1,judul,0.0
 D27,2,judul,0.0
 D27,3,judul,0.0
@@ -272,6 +335,11 @@ D27,6,judul,0.0
 D27,7,judul,0.0
 D27,8,judul,0.0
 D27,9,judul,0.0
+D27,499,baris kembar,-12574.54
+D27,838,baris kembar,-21932.35
+D27,852,baris kembar,-12574.54
+D27,1145,baris kembar,-11868.59
+D27,1576,baris kembar,-6199.84
 D28,1,judul,0.0
 D28,2,judul,0.0
 D28,3,judul,0.0
@@ -488,6 +556,7 @@ D30,688,judul,0.0
 D30,689,judul,0.0
 D30,700,total,5329485.25
 D30,701,section,0.0
+D30,720,baris kembar,80339.94
 D30,723,kosong,0.0
 D30,724,kosong,0.0
 D30,725,kosong,0.0
@@ -614,6 +683,7 @@ D30,1106,judul,0.0
 D30,1107,judul,0.0
 D30,1108,judul,0.0
 D30,1109,judul,0.0
+D30,1127,baris kembar,23688.73
 D30,1132,total,8656302.09
 D30,1133,section,0.0
 D30,1142,kosong,0.0
@@ -721,3 +791,9 @@ D30,1479,judul,0.0
 D30,1487,total,21966359.55
 D30,1488,total,260562168.32
 D31,1,judul,0.0
+D31,131,baris kembar,123157.9
+D31,239,baris kembar,20366.9
+D31,241,baris kembar,30858.9
+D31,281,baris kembar,41443.8
+D31,292,baris kembar,35881.9
+D31,331,baris kembar,17761.6

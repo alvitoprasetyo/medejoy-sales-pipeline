@@ -9,7 +9,7 @@ import secrets
 import shutil
 import sys
 import traceback
-from collections import Counter
+from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -19,11 +19,14 @@ from pathlib import Path
 
 from anonymize.excel_io import read_sheets, write_tab, write_xlsx
 from anonymize.layouts import LAYOUTS, Layout, LayoutError, find_headers
-from anonymize.leak_check import CODE_ROLES, UNITS, Index, clean, collect, contains, report, scan, tokens
+from anonymize.leak_check import CHANNELS, CODE_ROLES, UNITS, Index, clean, collect, contains, report, scan, tokens
 
 SYLLABLES = [c + v for c in "BDGJKLMNPRSTW" for v in "AIUEO"]
 LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 STORE_PREFIXES = ["TOKO", "TK", "UD", "WARUNG", "CV"]
+# the fake name of each distributor, D01 first. Always Indonesian, also on the English page
+FRUITS = ("Alpukat Anggur Apel Belimbing Ceri Delima Duku Durian Jambu Jeruk Kedondong Kelapa Kelengkeng Kurma Leci Lemon "
+          "Mangga Manggis Markisa Melon Nanas Nangka Pepaya Persik Pir Pisang Rambutan Salak Sawo Semangka Sirsak").split()
 MAX_TRIES = 5000
 FAKE_PRINCIPAL = "MEDEJOY"
 MONTHS = {"id": "Jan Feb Mar Apr Mei Jun Jul Agu Sep Okt Nov Des".split(),
@@ -79,9 +82,6 @@ class Faker:
 
     def person(self, v):
         return self._unique("person", "", store_key(v), lambda d, _: _word(d, 3))
-
-    def company(self, v):
-        return self._unique("company", "", store_key(v), lambda d, _: f"CV. {_word(d, 3)} {_word(d[4:], 2)}")
 
     def addr(self, v):
         return self._unique("addr", "", store_key(v), lambda d, _: f"JL {_word(d, 3)} {d[9] % 200 + 1}")
@@ -152,6 +152,10 @@ def store_key(v):
 
 def _pick(options, byte):
     return options[byte % len(options)]
+
+
+def fruit(source):
+    return FRUITS[int(source[1:]) - 1]
 
 
 def _word(digest, syllables):
@@ -452,7 +456,7 @@ def build_master(tables, manifest, faker):
     head, *rows = tables["masterdata_distributor.xlsx"][0][1]
     rows = [r for r in rows if r[4] and clean(r[4]) in sources]
     cities = swap_cities(faker.key, [(r[4], r[0], r[2], r[3]) for r in rows])
-    fake = [[r[0], faker.company(r[1]), *cities[r[4]], sources[clean(r[4])]] for r in rows]
+    fake = [[r[0], fruit(sources[clean(r[4])]), *cities[r[4]], sources[clean(r[4])]] for r in rows]
     out = {"distributor": [head[:5], *sorted(fake, key=lambda r: r[4])]}
 
     listed = tables["unique_nama_barang.xlsx"][0][1][1:]
@@ -464,6 +468,35 @@ def build_master(tables, manifest, faker):
         out[f"products-{name}"] = [head[:5] + head[11:14]] + [
             _product_row(r, known_names, by_type, faker) for r in rows if not is_blank(r[1])]
     return out
+
+
+def build_customers(tables, manifest, faker):
+    """The known customers that appear in the raw files, with fake numbers and names and their real channel.
+
+    Must run after the raw files: a store that is in both gets the fake it already has."""
+    listed = defaultdict(list)
+    for _, rows in tables["masterdata_customers.xlsx"]:
+        for r in rows[1:]:
+            listed[clean(r[0])].append(r)
+    out = {}
+    for item in manifest:
+        source, layout = item["source"], LAYOUTS[item["layout"]]
+        if clean(item["customer_dist"]) not in listed:
+            raise RunError(f"{source}: customer_dist tidak ada di masterdata_customers.xlsx")
+        rows = tables[item["file"]][0][1]
+        data = [r for r, (kind, _) in zip(rows, classify(rows, layout, item["principal_match"])) if kind == "data"]
+        seen = {f: {_field(role, f, r[c]) for c, role in layout.roles.items() if f in Layout.fields(role) for r in data}
+                for f in ("cust", "name")}
+        joined = next((r for r in layout.roles.values() if r.startswith("{name}")), None)
+        for _, number, name, _, channel, *_ in listed[clean(item["customer_dist"])]:
+            if joined and not is_blank(name) and store_key(name) not in seen["name"]:
+                name = (split_role(joined, name) or {"name": name})["name"]  # the list can hold the address too
+            known = not is_blank(number) and clean(number) in seen["cust"]
+            if known or (not is_blank(name) and store_key(name) in seen["name"]):
+                row = (fruit(source), faker.code(number, f"{source}|cust") if known else None,
+                       None if is_blank(name) else faker.name(name), clean(channel) if clean(channel) in CHANNELS else None)
+                out[row] = None  # a dict keeps the order and drops repeats
+    return [["distributor", "customer_number", "customer_name", "channel"], *map(list, out)]
 
 
 def _product_row(row, known_names, by_type, faker):
@@ -485,7 +518,8 @@ class RunError(Exception):
     """Safe to print: holds a source code and a kind of problem, never a real value or file name."""
 
 
-MASTER_FILES = ["masterdata_distributor.xlsx", "masterdata_products.xlsx", "unique_nama_barang.xlsx"]
+MASTER_FILES = ["masterdata_distributor.xlsx", "masterdata_products.xlsx", "masterdata_customers.xlsx",
+                "unique_nama_barang.xlsx"]
 OUTPUT_DIRS = ("data/raw", "data/master")
 DROP_RATE = 0.1
 
@@ -529,7 +563,7 @@ def _load_private(folder):
         private = {k: private[k] for k in ("words", "weights", "counts", "strict", "public")}
     with guard("manifest.csv"):
         with (folder / "manifest.csv").open(encoding="utf-8-sig", newline="") as f:
-            manifest = [{k: r[k].strip() for k in ("source", "file", "area", "code", "layout", "principal_match")}
+            manifest = [{k: r[k].strip() for k in ("source", "file", "area", "code", "layout", "principal_match", "customer_dist")}
                         for r in csv.DictReader(f)]
     for number, item in enumerate(manifest, 2):
         if not re.fullmatch(r"D\d\d", item["source"]) or not re.fullmatch(r"[a-z]+", item["area"]):
@@ -589,16 +623,16 @@ def _build(private, manifest, tables, key, index):
         shift = pick_shift(key, dates)
     except ValueError:
         raise RunError("tanggal invoice tidak muat dalam satu bulan") from None
-    names = {clean(r[4]): r[1] for r in tables["masterdata_distributor.xlsx"][0][1][1:] if r[4]}
+    codes = {clean(r[4]) for r in tables["masterdata_distributor.xlsx"][0][1][1:] if r[4]}
 
     outputs, public = {}, [["source", "file", "area", "distributor", "layout", "principal_match"]]
     seen = Counter()
     for item in manifest:
         source, layout = item["source"], LAYOUTS[item["layout"]]
-        if clean(item["code"]) not in names:
+        if clean(item["code"]) not in codes:
             raise RunError(f"{source}: code tidak ada di masterdata")
         with guard(source):
-            distributor = faker.company(names[clean(item["code"])])
+            distributor = fruit(source)
             ctx = Context(faker, pick_factor(key, source), shift, distributor, item["principal_match"], DROP_RATE,
                           source, min(dates) + shift)
             rows, stats = transform(tables[item["file"]][0][1], layout, ctx)
@@ -613,6 +647,7 @@ def _build(private, manifest, tables, key, index):
     with guard("masterdata"):
         for name, rows in build_master(tables, manifest, faker).items():
             outputs[f"data/master/{name}.xlsx"] = ("xlsx", rows)
+        outputs["data/master/customers.xlsx"] = ("xlsx", build_customers(tables, manifest, faker))
     return outputs, faker
 
 
