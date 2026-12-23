@@ -30,24 +30,6 @@ Every step follows written rules, so the same input always gives the same output
 
 The [dashboard](https://alvitoprasetyo.github.io/medejoy-sales-pipeline/) is one HTML file, `docs/index.html`, and also works offline.
 
-## Run it
-
-You need Git and Python 3.12. On Windows:
-
-```powershell
-git clone https://github.com/alvitoprasetyo/medejoy-sales-pipeline.git
-cd medejoy-sales-pipeline
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-python -m pipeline
-python -m dashboard
-```
-
-On macOS or Linux, use `python3 -m venv .venv` and `source .venv/bin/activate`. The other commands are the same.
-
-`python -m pipeline` rebuilds `data/output/`. `python -m dashboard` rebuilds the page and opens it. `python -m pytest` runs the tests.
-
 ## Assumptions and limits
 
 - The data started as real files. Names, codes, brands and prices were replaced, some stores were removed, and cities were swapped between distributors.
