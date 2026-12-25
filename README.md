@@ -1,4 +1,4 @@
-# Sales data from 31 distributors, in one table
+# Automated Processing of Distributor Sales Data
 
 A Python pipeline that turns 31 differently laid out sales files into one checked table, and a dashboard that shows the result. All data in this repository is fictional.
 
